@@ -340,26 +340,27 @@ test('prompt — the election is over: no results, no logistics, attributed ball
   expect(flat).toContain('that they are unofficial, not yet certified, and that counting may not be complete');
   expect(flat).toContain('"The Pelham Examiner reported that [candidates] defeated [candidates], based on unofficial Board of Elections results"');
   expect(flat).toContain('that Burke, Howell and Solomon defeated challengers Anzilotti, Long and Speros in the Village of Pelham');
-  // Pelham Manor is not final (Examiner, November 8): no outcome, no margin,
-  // no recount talk, the estimate only if asked and marked unverified.
+  // Pelham Manor (Examiner, November 13): final tally not in; the apparent
+  // outcome only in the Examiner's attributed words; the 65-vote margin only
+  // if asked; the reported recount threshold in one line; no own margins.
   expect(flat).not.toContain('Kurtz and Dlutowski defeated');
-  expect(flat).not.toMatch(/don.t appear to be enough remaining|not enough ballots remain/);
-  expect(flat).toContain('Pelham Manor: the race is not final.');
-  expect(flat).toContain('that the Examiner reported on November 8 that the race was not over and that its November 5 report of a Kurtz and Dlutowski win was premature');
-  expect(flat).toContain('Never say or imply who won, lost or leads in Pelham Manor, in any words, and never repeat how far ahead or behind any Manor candidate is.');
-  expect(flat).toContain('Never compute a margin or what any candidate would need, never mention recounts or recount rules');
-  expect(flat).toContain('Only if the resident asks about remaining or uncounted ballots');
-  expect(flat).toContain('this site has not verified that estimate');
-  // One attribution phrase per race; the Manor totals are never the Board's.
-  expect(flat).toContain('Pelham Manor: unofficial totals reported by the Pelham Examiner on November 8, 2026.');
-  expect(flat).toContain('never attribute them to the Board.');
-  expect(flat).toContain('- Village of Pelham Manor Board of Trustees (2 seats) — unofficial totals reported by the Pelham Examiner on November 8, 2026: Ryan Kurtz 1,473;');
-  expect(flat).toContain('Pelham Manor (two seats), unofficial totals reported by the Pelham Examiner on November 8, 2026: Ryan Kurtz 1,473;');
+  expect(flat).not.toContain('certain of victory');
+  expect(flat).not.toMatch(/extremely unlikely/);
+  expect(flat).toContain('Pelham Manor: the final tally is not yet in.');
+  expect(flat).toContain('that the Pelham Examiner reported on November 13 that, although the final tally is not yet in and the results are not yet official, it appears that Kurtz and Dlutowski have won the two seats');
+  expect(flat).toContain('Only if the resident asks how close the race is, or about remaining or uncounted ballots');
+  expect(flat).toContain('Bennett trails Dlutowski by 65 votes, and that it is unlikely there are 65 uncounted ballots remaining; if there were, Bennett would have to win all of them to draw even.');
+  expect(flat).toContain('Never compute any other margin or what any candidate would need');
+  // The November 8 estimate and its wording are gone.
+  expect(flat).not.toContain('more than 150 ballots');
+  expect(flat).not.toContain('was premature');
+  // One attribution phrase per race; the Manor totals are the county's, as the Examiner reported them.
+  expect(flat).toContain('Pelham Manor: unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner.');
+  expect(flat).toContain('- Village of Pelham Manor Board of Trustees (2 seats) — unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner: Ryan Kurtz 1,488;');
+  expect(flat).toContain('Pelham Manor (two seats), unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner: Ryan Kurtz 1,488;');
   expect(flat).not.toMatch(/Pelham Manor \(two seats\), unofficial (results|totals) from the Westchester County Board/);
-  // Numbers exactly, and the one-line recount answer.
-  expect(flat).toContain('reported that there could be more than 150 ballots not yet counted or received: 125 absentee ballots');
-  expect(flat).toContain('Give the numbers exactly: never "approximately", "about" or "an estimated".');
-  expect(flat).toContain('If asked about a recount, answer in one line and nothing else');
+  // The one-line recount answer.
+  expect(flat).toContain('If asked about a recount, answer in one line and nothing else: the Pelham Examiner reported that the Westchester County Board of Elections would hold a recount if the final tally shows Bennett within 20 votes of Dlutowski');
   expect(flat).toContain('never in your own voice');
   expect(flat).toContain('Never use party framing, "sweep" or "blue wave".');
   expect(flat).toContain('Never call a result final or official.');
@@ -368,7 +369,7 @@ test('prompt — the election is over: no results, no logistics, attributed ball
   expect(flat).not.toMatch(/Manor race is undecided/i);
   expect(flat).not.toContain('appear poised to win');
   expect(flat).not.toContain('counting continued after it');
-  expect(flat).toContain('held; unofficial results reported; Pelham Manor trustee race not final per the Examiner (Nov 8); not certified');
+  expect(flat).toContain('held; unofficial results reported; Pelham Manor trustee race not final per the Examiner (Nov 13: final tally not yet in); not certified');
   expect(flat).toContain("Never fold Jenkins's words into the Examiner's characterization");
   expect(flat).toContain("Arthur Long's account of Daronco Townhouse");
   // The snapshot comes from one fact, shared with the card and the function.
@@ -377,7 +378,7 @@ test('prompt — the election is over: no results, no logistics, attributed ball
   const fn = require('fs').readFileSync(require('path').join(__dirname, '..', 'netlify', 'functions', 'ask-pelham.js'), 'utf8');
   expect(fn).toContain(`const RESULTS_SNAPSHOT = "${snap}";`);
   expect(fn).toContain('const VILLAGE_TOWN_ATTRIBUTION = "unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner (Nov 5, 2026, updated throughout the day)";');
-  expect(fn).toContain('const MANOR_ATTRIBUTION = "unofficial totals reported by the Pelham Examiner on November 8, 2026";');
+  expect(fn).toContain('const MANOR_ATTRIBUTION = "unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner";');
   const card = require('../content/issues.json').issues.find((i) => i.id === 'november-2026-elections');
   expect(card.description).toContain('Village and Town: {{results:village-of-pelham-trustees}}.');
   expect(card.description).toContain('Pelham Manor (two seats), {{results:pelham-manor-trustees}}:');
@@ -484,7 +485,13 @@ test('sources — 85683 summary and 85639 label overrides win over whatever the 
   const u777 = 'https://pelhamexaminer.com/85777/latest-news/breda-and-joe-the-election-in-pelham-manor-aint-over-til-its-over/';
   expect(sourceLabelFor({ url: u777, title: 'Breda and Joe: the election in Pelham Manor ain’t over ’til it’s over!' })).toBe('Pelham Examiner report, November 8, 2026');
   expect(summaryFor({ url: u777, summary: 'Republican Neighborhood Party candidates ... are contesting the results ... a mandatory recount possible' }))
-    .toBe('Examiner report that the Pelham Manor trustee race is not over, with unofficial totals as of November 8, 2026; not yet certified.');
+    .toBe("Examiner report that the Pelham Manor trustee race is not over, with unofficial totals as of November 8, 2026; not yet certified. Superseded by the Examiner's November 13 update.");
+  const u942 = 'https://pelhamexaminer.com/85942/latest-news/democrats-ryan-kurtz-and-chris-dlutowski-now-certain-of-victory-in-pelham-manor-trustee-race/';
+  expect(sourceLabelFor({ url: u942, title: 'Democrats Ryan Kurtz and Chris Dlutowski now certain of victory in Pelham Manor trustee race' }))
+    .toBe('Pelham Examiner — Pelham Manor trustee race update, November 12, 2026 (updated November 13)');
+  const s942 = summaryFor({ url: u942, summary: 'Democrats Kurtz and Dlutowski are certain of victory.' });
+  expect(s942).toContain('it appears that Kurtz and Dlutowski have won the two seats; not yet certified.');
+  expect(s942).not.toMatch(/democrat|republican|certain of victory/i);
   expect(summaryFor({ url: u83, summary: 'Democrats swept all contested races in Pelham.' })).toBe(neutral);
   expect(summaryFor({ url: u83.replace('latest-news', 'election-2026'), summary: 'Preliminary results.' })).toBe(neutral);
   expect(summaryFor({ url: 'https://pelhamexaminer.com/85639/latest-news/x/', summary: 'Ballots went to Ardsley.' })).toBe('Ballots went to Ardsley.');
@@ -548,7 +555,7 @@ test('results — one data block; the card paragraph and the prompt carry exactl
   expect(flat).toEqual({
     'theresa-mohan': 3549, 'scott-wolfgang': 1406, 'eileen-miller': 3436, 'maureen-borsella': 1526,
     'kristen-burke': 1765, 'krystal-howell': 1718, 'russell-solomon': 1677, 'paul-anzilotti': 850, 'arthur-long': 822, 'everitt-speros': 813,
-    'ryan-kurtz': 1473, 'chris-dlutkowski': 1460, 'breda-bennett': 1348, 'joe-liberatore': 1280,
+    'ryan-kurtz': 1488, 'chris-dlutkowski': 1476, 'breda-bennett': 1411, 'joe-liberatore': 1342,
   });
 });
 
@@ -610,11 +617,12 @@ test('results reminder — fires on Manor, ballot and recount questions, not on 
   }
   const fn = require('fs').readFileSync(require('path').join(__dirname, '..', 'netlify', 'functions', 'ask-pelham.js'), 'utf8');
   const reminder = fn.slice(fn.indexOf('const RESULTS_REMINDER = ['), fn.indexOf("].join('\\n');", fn.indexOf('const RESULTS_REMINDER = [')));
-  expect(reminder).toContain('PELHAM MANOR IS NOT FINAL');
+  expect(reminder).toContain('PELHAM MANOR: the final tally is not yet in.');
+  expect(reminder).not.toMatch(/democrat|republican|certain of victory|extremely unlikely|150/i);
   expect(reminder).not.toContain('Kurtz and Dlutowski defeated');
 });
 
-test('recount and Manor questions — one-line recount reminder; 85683 never given or cited for the Manor', () => {
+test('recount and Manor questions — one-line recount reminder; 85683 and 85777 never given or cited for the Manor', () => {
   const { isRecountQuestion, isManorResultsQuestion, withExaminerContext } = require('../netlify/functions/ask-pelham')._test;
   expect(isRecountQuestion('Will there be a recount?')).toBe(true);
   expect(isRecountQuestion('Who won the Pelham Manor trustee race?')).toBe(false);
@@ -627,10 +635,10 @@ test('recount and Manor questions — one-line recount reminder; 85683 never giv
   }
   const msgs = [{ role: 'user', content: 'Will there be a recount?' }];
   const out = withExaminerContext(msgs, [], null, 'recount')[0].content.replace(/\s+/g, ' ');
-  expect(out).toContain('"This site has no information on recounts. The Pelham Examiner reported on November 8 that the Pelham Manor trustee race is not final; check westchestercountyny.gov/boe."');
-  expect(out).not.toContain('PELHAM MANOR IS NOT FINAL');
+  expect(out).toContain('"The Pelham Examiner reported that the Westchester County Board of Elections would hold a recount if the final tally shows Bennett within 20 votes of Dlutowski; the results are not yet official. Check westchestercountyny.gov/boe."');
+  expect(out).not.toContain('PELHAM MANOR: the final tally');
   const fn = require('fs').readFileSync(require('path').join(__dirname, '..', 'netlify', 'functions', 'ask-pelham.js'), 'utf8');
-  expect(fn).toContain("const SUPERSEDED_FOR_MANOR = ['examiner:85683'];");
+  expect(fn).toContain("const SUPERSEDED_FOR_MANOR = ['examiner:85683', 'examiner:85777'];");
   expect(fn).toContain('.filter((a) => !(manorResults && SUPERSEDED_FOR_MANOR.includes(examinerArticleKey(a.url))));');
   expect(fn).toContain("...(manorResults ? ['issues#november-2026-elections'] : []),");
 });
