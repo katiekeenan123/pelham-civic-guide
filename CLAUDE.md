@@ -71,17 +71,19 @@ results update; keep the two in step.)
 - **Replace** the existing results paragraph on the November 2026 elections
   issue card (`issues.json`, id `november-2026-elections`); never append a
   second one.
-- **Results only:** every total in the article, for every contest, with
-  outcomes attributed to the Examiner ("the Examiner reported that X
-  defeated Y"), labeled unofficial and not certified.
+- **Results only:** every total for every contest, from the Westchester
+  County Board of Elections. The results are "official" (never
+  "certified"), attributed with the source line "Westchester County Board
+  of Elections, official results, updated Nov 25, 2026." No winner language
+  in the AI's own voice, no scoreboard of who is up or down, and no margins.
 - **Never include** party labels, "sweep", "blue wave", national-politics
   framing, candidate quotes, or remarks explaining why the results came out
   as they did (voter motivation, political commentary, the
   voter-registration investigation), even when the article has them.
   Factual caveats attributed to the Examiner, such as outstanding absentee
   ballots, and direct consequences such as the Town Council vacancy, stay.
-- **Status label stays neutral:** "Unofficial results reported in all races —
-  not yet certified by the County Board of Elections".
+- **Status label stays neutral:** "Official results reported by the
+  Westchester County Board of Elections".
 - **One commit updates everything that carries the results:** the AI results
   rule (`content/prompt-template.md`, and `RESULTS_REMINDER` in
   `netlify/functions/ask-pelham.js`); the single snapshot date
