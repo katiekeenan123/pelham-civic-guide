@@ -220,14 +220,26 @@ test('sanitation — with no village named, it asks which village', async ({ req
   expect(answer).toMatch(/which village|village of pelham or (the village of )?pelham manor|pelham or pelham manor/i);
 });
 
-test('schools — AI and screen time point to the October 7 Board of Ed meeting', async ({ request }) => {
-  // The October 7 business meeting centred on the district's technology and
-  // screen-time framework (October 21 noted the October 13 parent session).
-  // Only the latest meeting per board is in the prompt in full; earlier ones
-  // carry their lead paragraph, which is enough to route the reader there.
+test('schools — AI and screen time cite a real Board of Ed meeting, with no invented date', async ({ request }) => {
+  // Date-independent: whichever Board of Education summaries are published,
+  // the answer must cite one of them by its meetings.json id, name that
+  // meeting's date, and use no date the model was not given.
   const answer = await ask(request, 'Do Pelham elementary schools use AI? How much screen time do kids get?');
-  expect(answer).toMatch(/October 7/);
-  expect(answer).toContain('https://pelhamengagementproject.org/meetings#board-of-ed-oct2026');
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const monthDay = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
+  const schoolMeetings = require('../content/meetings.json').meetings
+    .filter((m) => m.governing_body === 'pelham-schools' && m.status === 'published');
+  const byId = new Map(schoolMeetings.map((m) => [m.id, m]));
+  const cited = [...answer.matchAll(/pelhamengagementproject\.org\/meetings#([a-z0-9-]+)/g)].map((x) => x[1]);
+  const citedSchool = cited.filter((id) => byId.has(id));
+  expect(citedSchool.length, `cites a published Board of Education meeting; cited: ${cited.join(', ') || 'none'}`).toBeGreaterThan(0);
+  expect(cited.filter((id) => id.startsWith('board-of-ed') && !byId.has(id)), 'no Board of Ed meeting id outside meetings.json').toEqual([]);
+  expect(citedSchool.some((id) => answer.includes(monthDay(byId.get(id).date))),
+    `names the date of a cited meeting (${citedSchool.map((id) => monthDay(byId.get(id).date)).join(' / ')})`).toBe(true);
+  // No invented dates: every "Month D" in the answer is one the prompt carries.
+  const prompt = require('../netlify/functions/system-prompt');
+  const dates = [...answer.matchAll(new RegExp(`\b(${MONTHS.join('|')}) (\d{1,2})\b`, 'g'))].map((x) => `${x[1]} ${x[2]}`);
+  for (const d of new Set(dates)) expect(prompt, `date "${d}" in the answer is not in the prompt`).toContain(d);
   expect(answer).not.toMatch(/outside (what|the scope)|fall outside|not (something|a topic) I cover/i);
 });
 
