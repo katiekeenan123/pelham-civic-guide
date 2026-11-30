@@ -231,7 +231,7 @@ test('prompt — latest meeting per board, floor-based public comment, citing an
   expect(prompt).toContain('young kids are not little adults');
   expect(prompt).toMatch(/fell from 52nd to 211th/);
   // Every board's latest summary is there.
-  for (const id of ['pelham-board-nov10-2026', 'manor-board-nov9-2026', 'town-council-nov2026', 'board-of-ed-nov18-2026']) {
+  for (const id of ['pelham-board-nov10-2026', 'manor-board-nov23-2026', 'town-council-nov2026', 'board-of-ed-nov18-2026']) {
     expect(prompt, id).toContain(`### `);
     expect(prompt, id).toContain(`(cite as meetings#${id})`);
   }
