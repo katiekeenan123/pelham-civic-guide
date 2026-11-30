@@ -105,7 +105,7 @@ test.describe('digest-approve', () => {
     if (saved === undefined) delete process.env.DIGEST_APPROVAL_SECRET;
     else process.env.DIGEST_APPROVAL_SECRET = saved;
   });
-  // The Tuesday after the October 2026 draft Monday (the 26th); send is Thursday the 29th.
+  // The Tuesday after the October 2026 draft Monday (the 26th); send is Friday the 30th, 15:00 UTC.
   const tuesday = () => new Date('2026-10-27T15:00:00Z');
 
   test('a wrong or missing secret is 403 and changes nothing; an unset secret is 500', async () => {
@@ -126,7 +126,7 @@ test.describe('digest-approve', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['Referrer-Policy']).toBe('no-referrer');
     expect(res.body).toContain('Pelham Civic Digest — October 2026');
-    expect(res.body).toContain('If approved, it will be sent to subscribers on Thursday, October 29 at 12:00 UTC.');
+    expect(res.body).toContain('If approved, it will be sent to subscribers on Friday, October 30 at 15:00 UTC (11:00 AM ET).');
     expect(res.body).toContain('method="post"');
     expect(tables.digests[0].status).toBe('draft');
   });
@@ -136,7 +136,7 @@ test.describe('digest-approve', () => {
     const handler = approve.createHandler(() => fakeDb(tables), { now: tuesday });
     const res = await handler(postTo({ token: DIGEST_ID, secret: SECRET }));
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain('Digest approved! It will be sent to subscribers on Thursday, October 29 at 12:00 UTC.');
+    expect(res.body).toContain('Digest approved! It will be sent to subscribers on Friday, October 30 at 15:00 UTC (11:00 AM ET).');
     expect(res.body).toContain('View digest preview →');
     expect(res.body).toContain('Return to site →');
     expect(tables.digests[0].status).toBe('approved');
@@ -148,12 +148,30 @@ test.describe('digest-approve', () => {
     expect(tables.digests[0].status).toBe('sent');
   });
 
-  test('approving after the scheduled Thursday says it will not go out on its own', async () => {
+  test('approving after the scheduled Friday 15:00 UTC run says it will not go out on its own', async () => {
+    // Friday morning, before the run: still scheduled.
+    const before = () => new Date('2026-10-30T14:59:00Z');
+    const early = await approve.createHandler(() => fakeDb({ digests: [digestRow()] }), { now: before })(get({ token: DIGEST_ID, secret: SECRET }));
+    expect(early.body).toContain('If approved, it will be sent to subscribers on Friday, October 30 at 15:00 UTC (11:00 AM ET).');
+    // After the run: too late.
     const tables = { digests: [digestRow()] };
-    const friday = () => new Date('2026-10-30T09:00:00Z');
-    const res = await approve.createHandler(() => fakeDb(tables), { now: friday })(postTo({ token: DIGEST_ID, secret: SECRET }));
+    const after = () => new Date('2026-10-30T15:01:00Z');
+    const res = await approve.createHandler(() => fakeDb(tables), { now: after })(postTo({ token: DIGEST_ID, secret: SECRET }));
+    expect(res.body).toContain('Its scheduled send (Friday, October 30 at 15:00 UTC (11:00 AM ET)) has passed');
     expect(res.body).toContain('will not go out automatically');
     expect(res.body).toContain(`python check_digest.py --send ${DIGEST_ID}`);
+  });
+
+  test('no page states the old Thursday 12:00 UTC send', async () => {
+    const pages = [];
+    for (const [now, req] of [[tuesday, get], [tuesday, postTo], [() => new Date('2026-10-30T16:00:00Z'), postTo]]) {
+      const res = await approve.createHandler(() => fakeDb({ digests: [digestRow()] }), { now })(req({ token: DIGEST_ID, secret: SECRET }));
+      pages.push(res.body);
+    }
+    for (const body of pages) {
+      expect(body).not.toMatch(/Thursday|12:00 UTC/);
+      expect(body).toContain('15:00 UTC');
+    }
   });
 
   test('the preview shows the stored digest with the unsubscribe placeholder neutralised', async () => {
@@ -171,14 +189,23 @@ test.describe('digest-approve', () => {
   });
 });
 
-test('digest-approve — send date follows check_digest.py: Thursday after the last Monday, 12:00 UTC', async () => {
+test('digest-approve — send date follows check_digest.py: the Friday after the last Monday, 15:00 UTC', async () => {
   const at = (iso) => { const d = approve.sendDateFor(iso); return d && d.toISOString(); };
-  // Drafted on the last Monday of October 2026 (the 26th): Thursday the 29th.
-  expect(at('2026-10-26T13:00:00Z')).toBe('2026-10-29T12:00:00.000Z');
-  // The last Monday of November is the 30th; its Thursday falls in December.
-  expect(at('2026-12-01T10:00:00Z')).toBe('2026-12-03T12:00:00.000Z');
+  // Drafted on the last Monday of October 2026 (the 26th): Friday the 30th.
+  expect(at('2026-10-26T13:00:00Z')).toBe('2026-10-30T15:00:00.000Z');
+  expect(new Date(at('2026-10-26T13:00:00Z')).getUTCDay()).toBe(5);
+  // The last Monday of November is the 30th; its Friday falls in December.
+  expect(at('2026-12-01T10:00:00Z')).toBe('2026-12-04T15:00:00.000Z');
   // Drafted mid-month with --force: --send-approved never picks it up.
   expect(at('2026-10-12T13:00:00Z')).toBeNull();
-  // Drafted after that cycle's Thursday run: also never.
-  expect(at('2026-10-29T13:00:00Z')).toBeNull();
+  // Drafted after that cycle's Friday run: also never. Before it, still on.
+  expect(at('2026-10-30T15:30:00Z')).toBeNull();
+  expect(at('2026-10-30T14:00:00Z')).toBe('2026-10-30T15:00:00.000Z');
+});
+
+test('digest-approve — the stated time is 15:00 UTC, with Eastern time for that date', () => {
+  // Daylight time (October 30, 2026): 15:00 UTC is 11:00 AM ET.
+  expect(approve.fmtSend(new Date('2026-10-30T15:00:00Z'))).toBe('Friday, October 30 at 15:00 UTC (11:00 AM ET)');
+  // Standard time (December 4, 2026): the same 15:00 UTC run is 10:00 AM ET.
+  expect(approve.fmtSend(new Date('2026-12-04T15:00:00Z'))).toBe('Friday, December 4 at 15:00 UTC (10:00 AM ET)');
 });

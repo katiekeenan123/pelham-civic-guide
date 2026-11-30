@@ -16,17 +16,20 @@
 // pipeline uses to build the link).
 //
 // Approval is the consent; sending is check_digest.py --send-approved, which
-// runs on the Thursday after the month's last Monday and sends only a digest
-// approved by then and drafted on or after that Monday. sendDateFor() mirrors
-// that rule, so the page can say when the digest will go out, or that it will
-// not go out on its own.
+// runs on Fridays at 15:00 UTC (cron `0 15 * * 5`) and acts only on the Friday
+// right after the month's last Monday, sending a digest approved by then and
+// drafted on or after that Monday. sendDateFor() mirrors that rule, so the
+// page can say when the digest will go out, or that it will not go out on its
+// own. 15:00 UTC is 11:00 AM Eastern in daylight time and 10:00 AM in
+// standard time, so the Eastern time is worked out for each send date.
 
 const {
   esc, UUID_RE, htmlPage, message, button, secondary, postButton,
   readParams, secretMatches, serviceClient,
 } = require('../lib/shared');
 
-const SEND_HOUR_UTC = 12;
+const SEND_HOUR_UTC = 15;
+const SEND_OFFSET_DAYS = 4; // Monday -> Friday, as send_day_for() in check_digest.py
 const UNSUBSCRIBE_PLACEHOLDER = '{{unsubscribe_url}}';
 const DAY = 86400000;
 
@@ -37,8 +40,8 @@ function lastMondayOfMonth(year, month) { // month 0-11, UTC
 
 // When check_digest.py --send-approved would send a digest drafted at
 // createdAt, or null if it never would. Mirrors draft_monday_for /
-// send_day_for: the latest last-Monday on or before the draft date, plus three
-// days, at the job's 12:00 UTC run; the draft must predate that run.
+// send_day_for: the latest last-Monday on or before the draft date, plus four
+// days (the Friday), at the job's 15:00 UTC run; the draft must predate that run.
 function sendDateFor(createdAt) {
   const created = new Date(createdAt);
   if (Number.isNaN(created.getTime())) return null;
@@ -48,22 +51,29 @@ function sendDateFor(createdAt) {
   const monday = [lastMondayOfMonth(y, m), lastMondayOfMonth(y, m - 1)]
     .map((d) => d.getTime()).filter((t) => t <= day).sort((a, b) => b - a)[0];
   if (monday === undefined) return null;
-  const sendAt = new Date(monday + 3 * DAY + SEND_HOUR_UTC * 3600000);
+  const sendAt = new Date(monday + SEND_OFFSET_DAYS * DAY + SEND_HOUR_UTC * 3600000);
   return created < sendAt ? sendAt : null;
 }
 
 const fmtDay = (d) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+// "Friday, October 30 at 15:00 UTC (11:00 AM ET)": the UTC time is the job's;
+// the Eastern time is that instant in New York, so it follows daylight time.
+const fmtSend = (d) => {
+  const et = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+  const utc = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  return `${fmtDay(d)} at ${utc} UTC (${et} ET)`;
+};
 
 // What will happen to an approved digest, in words.
 function scheduleLine(digest, now, approved) {
   const sendAt = sendDateFor(digest.created_at);
   if (sendAt && now < sendAt) {
     return approved
-      ? `It will be sent to subscribers on ${fmtDay(sendAt)} at 12:00 UTC.`
-      : `If approved, it will be sent to subscribers on ${fmtDay(sendAt)} at 12:00 UTC.`;
+      ? `It will be sent to subscribers on ${fmtSend(sendAt)}.`
+      : `If approved, it will be sent to subscribers on ${fmtSend(sendAt)}.`;
   }
   const why = sendAt
-    ? `Its scheduled send (${fmtDay(sendAt)} at 12:00 UTC) has passed`
+    ? `Its scheduled send (${fmtSend(sendAt)}) has passed`
     : 'It was not drafted for a scheduled send';
   return `${why}, so it will not go out automatically. To send it by hand: `
     + `<code>python check_digest.py --send ${esc(digest.id)}</code>`;
@@ -138,7 +148,7 @@ function createHandler(getClient, { now = () => new Date() } = {}) {
       if (data && data.length) {
         const sendAt = sendDateFor(data[0].created_at);
         const lead = sendAt && now() < sendAt
-          ? `Digest approved! It will be sent to subscribers on ${fmtDay(sendAt)} at 12:00 UTC.`
+          ? `Digest approved! It will be sent to subscribers on ${fmtSend(sendAt)}.`
           : `Digest approved. ${scheduleLine(data[0], now(), true)}`;
         return htmlPage(200, 'Digest approved', message(lead) + links);
       }
@@ -154,3 +164,4 @@ function createHandler(getClient, { now = () => new Date() } = {}) {
 exports.handler = createHandler(serviceClient);
 exports.createHandler = createHandler;
 exports.sendDateFor = sendDateFor;
+exports.fmtSend = fmtSend;
