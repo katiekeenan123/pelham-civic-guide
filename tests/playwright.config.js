@@ -31,7 +31,9 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     actionTimeout: 20_000,
     navigationTimeout: 45_000,
-    extraHTTPHeaders: { 'Content-Type': 'application/json' },
+    // No global Content-Type: it was sent on browser requests too, so the
+    // no-JS signup test's native form post arrived labelled as JSON. API
+    // calls that pass `data` as an object are sent as JSON anyway.
   },
 
   projects: [

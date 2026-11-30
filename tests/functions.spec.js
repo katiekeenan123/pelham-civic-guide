@@ -109,3 +109,41 @@ test('subscribe — the /subscribe page is an accepted source, and its fallback 
   expect(inserted[0].row.source).toBe('subscribe');
   expect(res.body).toContain('href="/subscribe"');
 });
+
+test('subscribe — form posts are read whatever the header case, charset or a JSON label', async () => {
+  const raw = new URLSearchParams({ email: 'Reader@Example.com', source: 'home', website: '' }).toString();
+  const cases = [
+    { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+    { 'CONTENT-TYPE': 'application/x-www-form-urlencoded' },
+    // A form body mislabelled as JSON, as the live test config once sent it.
+    { 'content-type': 'application/json' },
+    {},
+  ];
+  for (const headers of cases) {
+    const { client, inserted } = stubClient();
+    const res = await createHandler(() => client)({ httpMethod: 'POST', headers, body: raw });
+    expect(res.statusCode, JSON.stringify(headers)).toBe(200);
+    expect(res.headers['Content-Type'], JSON.stringify(headers)).toContain('text/html');
+    expect(res.body).toContain("You're on the list");
+    expect(inserted[0].row).toEqual({ email: 'reader@example.com', source: 'home' });
+  }
+});
+
+test('subscribe — JSON still works base64-encoded, and a body that is neither JSON nor a form is a 400', async () => {
+  const { client, inserted } = stubClient();
+  const body = Buffer.from(JSON.stringify({ email: 'reader@example.com', source: 'home' })).toString('base64');
+  const res = await createHandler(() => client)({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body, isBase64Encoded: true });
+  expect(res.statusCode).toBe(200);
+  expect(parse(res)).toEqual({ ok: true });
+  expect(inserted).toHaveLength(1);
+  for (const junk of ['{not json', '[1,', 'just some words']) {
+    const r = await createHandler(() => client)({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body: junk });
+    expect(r.statusCode, junk).toBe(400);
+  }
+  expect(inserted).toHaveLength(1);
+});
+
+test('test config — the live config sends no global Content-Type that would mislabel browser form posts', () => {
+  const config = require('./playwright.config.js');
+  expect((config.use || {}).extraHTTPHeaders || {}).not.toHaveProperty('Content-Type');
+});

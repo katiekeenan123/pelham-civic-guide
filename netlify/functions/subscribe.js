@@ -60,15 +60,34 @@ function page(statusCode, message, source) {
   return { statusCode, headers: { 'Content-Type': 'text/html; charset=utf-8' }, body: html };
 }
 
+// A header by name, whatever its case: Netlify lowercases header names, but
+// other callers (and test harnesses) may not.
+function header(event, name) {
+  const headers = event.headers || {};
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === name);
+  return key ? String(headers[key]) : '';
+}
+
+const formBody = (raw) => ({ form: true, body: Object.fromEntries(new URLSearchParams(raw)) });
+// key=value pairs joined by &, with no JSON punctuation at the start.
+const LOOKS_LIKE_FORM = /^[^{["\s][^=&]*=[^&]*(&[^=&]+=[^&]*)*$/;
+
+// JSON from app.js, or application/x-www-form-urlencoded from a plain form
+// post. The body may arrive base64-encoded. A form-encoded body sent under a
+// JSON Content-Type (a mislabelled request) is still read as a form rather
+// than rejected; anything that is neither throws, and the caller answers 400.
 function readBody(event) {
   const raw = event.isBase64Encoded
     ? Buffer.from(event.body || '', 'base64').toString('utf8')
     : event.body || '';
-  const type = String((event.headers || {})['content-type'] || '').toLowerCase();
-  if (type.includes('application/x-www-form-urlencoded')) {
-    return { form: true, body: Object.fromEntries(new URLSearchParams(raw)) };
+  const type = header(event, 'content-type').toLowerCase();
+  if (type.includes('application/x-www-form-urlencoded')) return formBody(raw);
+  try {
+    return { form: false, body: JSON.parse(raw || '{}') };
+  } catch (err) {
+    if (LOOKS_LIKE_FORM.test(raw.trim())) return formBody(raw.trim());
+    throw err;
   }
-  return { form: false, body: JSON.parse(raw || '{}') };
 }
 
 function normalizeEmail(raw) {
