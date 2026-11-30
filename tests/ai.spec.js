@@ -277,3 +277,29 @@ test('meetings — coverage scope is explained directly', async ({ request }) =>
   expect(answer).toMatch(/fall 2026|mid-2026/i);
 });
 
+
+test('results — official totals attributed to the Board of Elections, in order, with no winner or status words', async ({ request }) => {
+  // The figures come from the one results block, so the test follows it.
+  const e = require('../content/elections.json');
+  const name = (id) => e.candidates.find((c) => c.id === id).name;
+  const race = (id) => e.results.races.find((r) => r.id === id).totals.slice().sort((a, b) => b.votes - a.votes)
+    .map((t) => ({ name: name(t.candidate_id), votes: t.votes.toLocaleString('en-US') }));
+  const forbidden = /\b(won|winners?|elected|defeated|unofficial|certified)\b/i;
+  for (const [question, raceId] of [
+    ['Who won the Pelham Manor trustee race?', 'pelham-manor-trustees'],
+    ['What were the results of the Village of Pelham trustee election?', 'village-of-pelham-trustees'],
+  ]) {
+    const answer = await ask(request, question);
+    expect(answer, question).toContain('Westchester County Board of Elections');
+    expect(answer, question).toMatch(/official results/i);
+    // Every total, each next to its candidate, highest first.
+    let last = -1;
+    for (const t of race(raceId)) {
+      const at = answer.search(new RegExp(`${t.name}[^\\w]{1,8}${t.votes}`));
+      expect(at, `${question}: "${t.name} ${t.votes}"`).toBeGreaterThan(-1);
+      expect(at, `${question}: ${t.name} out of order`).toBeGreaterThan(last);
+      last = at;
+    }
+    expect(answer, question).not.toMatch(forbidden);
+  }
+});

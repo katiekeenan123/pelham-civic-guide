@@ -652,3 +652,13 @@ test('recount and results questions — no claim about a recount; the Examiner r
   expect(fn).toContain('.filter((a) => !(resultsQuestion && SUPERSEDED_FOR_RESULTS.includes(examinerArticleKey(a.url))));');
   expect(fn).toContain("...(manorResults ? ['issues#november-2026-elections'] : []),");
 });
+
+test('elections card — no party labels and no private residents named; Examiner attribution kept', () => {
+  const card = require('../content/issues.json').issues.find((i) => i.id === 'november-2026-elections');
+  const text = `${card.description} ${card.sources.map((s) => s.label).join(' ')}`;
+  expect(text).not.toMatch(/\b(Democrat\w*|Republican\w*|Neighborhood Party)\b/);
+  expect(text).not.toMatch(/Cardwell|Shekane/);
+  expect(card.description).toContain('Ahead of the election, a Pelham Manor resident who ran for Mayor in 2025 submitted affidavits');
+  expect(card.description).toContain('(Pelham Examiner, October 26, 2026)');
+  expect(card.description).toContain('(Pelham Examiner, November 2, 2026)');
+});
