@@ -409,6 +409,7 @@ const SITE_ANCHORS = {
   "issues#fini-park-fireworks": "Feeney Park — Nightly Illegal Fireworks",
   "issues#amtrak-forest-road": "Amtrak Forest Road Corridor Project — Pelham Manor",
   "elections#results": "Election results (official, Westchester County Board of Elections)",
+  "meetings#pelham-board-nov24-2026": "Meeting summary — Village of Pelham · Board of Trustees · November 24, 2026",
   "meetings#pelham-board-nov10-2026": "Meeting summary — Village of Pelham · Board of Trustees · November 10, 2026",
   "meetings#pelham-board-oct27-2026": "Meeting summary — Village of Pelham · Board of Trustees · October 27, 2026",
   "meetings#pelham-board-oct2026": "Meeting summary — Village of Pelham · Board of Trustees · October 13, 2026",

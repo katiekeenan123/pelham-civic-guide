@@ -213,10 +213,10 @@
       "id": "picture-house",
       "title": "Pelham Picture House — Future Still Uncertain",
       "status": "watch",
-      "status_label": "Smithmeyer/Picture House discussions ongoing",
+      "status_label": "Redevelopment application being filed; presentation likely December 8",
       "tag": "Development",
       "tag_style": "infrastructure",
-      "description": "MOU with PHP Partners terminated. Developer James Smithmeyer working directly with Picture House. No plan approved. Picture House continues to operate and ran a successful summer film series. <strong>Candidate Everitt Speros</strong> (Neighborhood Party, October 19 campaign statement) says that last winter the Mayor and board tried to force two longstanding local business owners to sell their land so a developer could build a large residential complex next to and including the Picture House, and that community pressure, not the board&rsquo;s choice, led them to drop the eminent domain threat. He criticizes exclusive developer agreements and secret &ldquo;blight studies&rdquo; made without public input. These are the candidate&rsquo;s own characterizations. <strong>Neighborhood Party candidates Anzilotti, Long and Speros</strong> (October 20 press release) say the Pelham Green developer also planned what they call a &ldquo;monstrosity&rdquo; for the Picture House site on Wolf&rsquo;s Lane, and cite the Mayor and board&rsquo;s effort to force local businesses off that site, together with conditions at Pelham Green on Fifth Avenue, as showing the limits of the Mayor&rsquo;s development approach. These are the candidates&rsquo; own characterizations.",
+      "description": "<strong>Pre-submission conference (Village Board, November 24, 2026):</strong> Mayor Mullen reported that the Mayor, Administrator Scelza, Deputy Mayor Carpenter and the village attorney met with developer James Smithmeyer and the Picture House team to set out how the review will work. The project would expand the Picture House and build a new mixed-use building at 163 Wolfs Lane, entered from behind the theater; the two applications will be reviewed as one project. The Mayor said about half the application has been submitted, the rest is expected &ldquo;over the coming week or so,&rdquo; and the Village is still negotiating its agreement with the Picture House. The Mayor said the team will most likely present the proposal at the December 8 board meeting, even if the application is not yet complete.<br><br>MOU with PHP Partners terminated. Developer James Smithmeyer working directly with Picture House. No plan approved. Picture House continues to operate and ran a successful summer film series. <strong>Candidate Everitt Speros</strong> (Neighborhood Party, October 19 campaign statement) says that last winter the Mayor and board tried to force two longstanding local business owners to sell their land so a developer could build a large residential complex next to and including the Picture House, and that community pressure, not the board&rsquo;s choice, led them to drop the eminent domain threat. He criticizes exclusive developer agreements and secret &ldquo;blight studies&rdquo; made without public input. These are the candidate&rsquo;s own characterizations. <strong>Neighborhood Party candidates Anzilotti, Long and Speros</strong> (October 20 press release) say the Pelham Green developer also planned what they call a &ldquo;monstrosity&rdquo; for the Picture House site on Wolf&rsquo;s Lane, and cite the Mayor and board&rsquo;s effort to force local businesses off that site, together with conditions at Pelham Green on Fifth Avenue, as showing the limits of the Mayor&rsquo;s development approach. These are the candidates&rsquo; own characterizations.",
       "governing_body": [
         "village-of-pelham"
       ],
@@ -235,9 +235,14 @@
           "url": "https://pelhamexaminer.com/85234/candidate-statements/mayor-mullens-suburb-of-the-future-meets-the-reality-of-fifth-avenue/",
           "label": "NP candidates on Pelham Green and Picture House developer — Examiner October 20, 2026",
           "date": "2026-10-20"
+        },
+        {
+          "url": "https://pelhamny.portal.civicclerk.com/event/2549/overview",
+          "label": "Village of Pelham Board of Trustees — November 24, 2026 (recording)",
+          "date": "2026-11-24"
         }
       ],
-      "last_updated": "2026-10-20",
+      "last_updated": "2026-11-30",
       "keywords": [
         "Picture House",
         "PHP Partners",
@@ -255,7 +260,11 @@
         "smithmeyer",
         "wolfs lane"
       ],
-      "link_to": null
+      "link_to": null,
+      "last_meeting_update": {
+        "meeting_id": "pelham-board-nov24-2026",
+        "note": "Mayor Mullen reported a pre-submission conference with developer James Smithmeyer: the Picture House expansion and a new mixed-use building at 163 Wolfs Lane will be reviewed as one project, about half the application is in, and the team will likely present on December 8."
+      }
     },
     {
       "id": "colonial-elementary-ac",
