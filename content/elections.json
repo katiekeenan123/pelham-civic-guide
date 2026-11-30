@@ -11,8 +11,8 @@
     },
     {
       "label": "Results",
-      "value": "Unofficial results reported",
-      "note": "Unofficial results reported; Pelham Manor trustee race not final. The totals are in the <a href=\"#results\" style=\"color: var(--gold-light);\">results section</a> and on the <a href=\"/issues#november-2026-elections\" style=\"color: var(--gold-light);\">elections issue card</a>. Certified results come from the <a href=\"https://www.westchestercountyny.gov/boe\" target=\"_blank\" style=\"color: var(--gold-light);\">Westchester County Board of Elections</a>, not this site."
+      "value": "Official results",
+      "note": "Official results from the Westchester County Board of Elections, updated {{fact:election-results-snapshot-2026.short}}. The totals are in the <a href=\"#results\" style=\"color: var(--gold-light);\">results section</a> and on the <a href=\"/issues#november-2026-elections\" style=\"color: var(--gold-light);\">elections issue card</a>, and at the <a href=\"https://www.westchestercountyny.gov/boe\" target=\"_blank\" style=\"color: var(--gold-light);\">Westchester County Board of Elections</a>."
     },
     {
       "label": "Future elections",
@@ -21,87 +21,83 @@
     }
   ],
   "results_banner": {
-    "review_by": "2026-11-18",
-    "note": "The post-election home banner. It retires itself after review_by (app.js, data-hide-after); before then, replace it with certified results or extend the date. It reports unofficial results (not certified) with the shared snapshot date, election-results-snapshot-2026."
+    "review_by": "2026-12-31",
+    "note": "The post-election home banner. It retires itself after review_by (app.js, data-hide-after). It reports the Board of Elections' official results, dated by the shared snapshot fact, election-results-snapshot-2026."
   },
   "results": {
-    "review_by": "2026-11-20",
-    "note": "Unofficial results as reported by the Examiner. Each race carries its own attribution phrase: the Village and Town totals are the Board of Elections' as the Examiner reported them on Nov 5; the Pelham Manor totals are the county's unofficial results as of noon on Nov 13, as the Examiner reported them (its table says \"from the county\"). The page, the issue card ({{results:<race id>}}) and the AI prompt all read these. Review by review_by.",
+    "note": "Official results from the Westchester County Board of Elections, updated Nov 25, 2026. Each candidate's total combines their ballot lines. Every race carries the same attribution, the snapshot fact election-results-snapshot-2026. The page, the issue card ({{results:<race id>}}) and the AI prompt all read these.",
     "official_count": {
-      "label": "Westchester County Board of Elections — official count",
+      "label": "Westchester County Board of Elections",
       "url": "https://www.westchestercountyny.gov/boe"
     },
     "source": {
-      "label": "Pelham Examiner — election results report, November 5, 2026",
-      "url": "https://pelhamexaminer.com/85683/latest-news/mohan-and-miller-beat-wolfgang-borsella-democrats-hold-off-challengers-in-village-manor-trustee-race-too-close-to-call/",
-      "date": "2026-11-05"
+      "label": "Westchester County Board of Elections, official results, updated Nov 25, 2026",
+      "url": "https://www.westchestercountyny.gov/boe",
+      "date": "2026-11-25"
     },
     "races": [
       {
         "id": "town-supervisor",
         "caption": "Town Supervisor",
-        "attribution": "unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner ({{fact:election-results-snapshot-2026.short}})",
+        "attribution": "{{fact:election-results-snapshot-2026}}",
         "totals": [
           {
             "candidate_id": "theresa-mohan",
-            "votes": 3549
+            "votes": 3662
           },
           {
             "candidate_id": "scott-wolfgang",
-            "votes": 1406
+            "votes": 1493
           }
         ],
-        "examiner_outcome": "The Pelham Examiner reported that Mohan defeated Wolfgang, based on unofficial results.",
         "notes": []
       },
       {
         "id": "town-clerk",
         "caption": "Town Clerk",
-        "attribution": "unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner ({{fact:election-results-snapshot-2026.short}})",
+        "attribution": "{{fact:election-results-snapshot-2026}}",
         "totals": [
           {
             "candidate_id": "eileen-miller",
-            "votes": 3436
+            "votes": 3542
           },
           {
             "candidate_id": "maureen-borsella",
-            "votes": 1526
+            "votes": 1618
           }
         ],
-        "examiner_outcome": "The Pelham Examiner reported that Miller defeated Borsella, based on unofficial results.",
         "notes": []
       },
       {
         "id": "village-of-pelham-trustees",
         "caption": "Village of Pelham Board of Trustees (3 seats)",
-        "attribution": "unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner ({{fact:election-results-snapshot-2026.short}})",
+        "attribution": "{{fact:election-results-snapshot-2026}}",
         "totals": [
           {
             "candidate_id": "kristen-burke",
-            "votes": 1765
+            "votes": 1815
           },
           {
             "candidate_id": "krystal-howell",
-            "votes": 1718
+            "votes": 1767
           },
           {
             "candidate_id": "russell-solomon",
-            "votes": 1677
+            "votes": 1726
           },
           {
             "candidate_id": "paul-anzilotti",
-            "votes": 850
+            "votes": 877
           },
           {
             "candidate_id": "arthur-long",
-            "votes": 822
+            "votes": 844
           },
           {
             "candidate_id": "everitt-speros",
-            "votes": 813
+            "votes": 836
           }
         ],
-        "examiner_outcome": "The Pelham Examiner reported that Burke, Howell and Solomon defeated Anzilotti, Long and Speros, based on unofficial results.",
         "notes": [
           "The Pelham Examiner reported that Burke&rsquo;s election will create a vacancy on the Town Council, where she currently sits."
         ]
@@ -109,35 +105,26 @@
       {
         "id": "pelham-manor-trustees",
         "caption": "Village of Pelham Manor Board of Trustees (2 seats)",
-        "attribution": "unofficial results from the county as of noon on {{fact:election-results-manor-2026}}, as reported by the Pelham Examiner",
+        "attribution": "{{fact:election-results-snapshot-2026}}",
         "totals": [
           {
             "candidate_id": "ryan-kurtz",
-            "votes": 1488
+            "votes": 1498
           },
           {
             "candidate_id": "chris-dlutkowski",
-            "votes": 1476
+            "votes": 1489
           },
           {
             "candidate_id": "breda-bennett",
-            "votes": 1411
+            "votes": 1430
           },
           {
             "candidate_id": "joe-liberatore",
-            "votes": 1342
+            "votes": 1359
           }
         ],
-        "examiner_outcome": "The Pelham Examiner reported on November 13 that, although the final tally is not yet in and the results are not yet official, it appears that Kurtz and Dlutowski have won the two seats. Not certified.",
-        "update_note": "Updated November 13: the Examiner reported that, with all of the election day votes counted and most of the absentee ballots accounted for, Bennett trails Dlutowski by 65 votes, and that the Westchester County Board of Elections would hold a recount if the final tally shows her within 20 votes.",
-        "notes": [
-          "The Pelham Examiner reported that it is unlikely there are 65 uncounted ballots remaining, and that if there were, Bennett would have to win all of them to draw even."
-        ],
-        "source": {
-          "label": "Pelham Examiner — Pelham Manor trustee race update, November 12, 2026 (updated November 13)",
-          "url": "https://pelhamexaminer.com/85942/latest-news/democrats-ryan-kurtz-and-chris-dlutowski-now-certain-of-victory-in-pelham-manor-trustee-race/",
-          "date": "2026-11-12"
-        }
+        "notes": []
       }
     ]
   },

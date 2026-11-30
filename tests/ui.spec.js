@@ -117,19 +117,19 @@ test.describe('dated content, fixed clock', () => {
     expect(bannerY, 'the banner sits between issues and meetings').toBeLessThan(meetingsY);
 
     // Post-election mode (elections.json results_banner): the banner says the
-    // election was held and where results come from, never that they are
-    // pending, and retires itself after its review date.
+    // election was held and links the Board of Elections' official results,
+    // never that they are pending, and retires itself after its review date.
     const banner = page.locator('#home-election');
     await expect(banner).toContainText('Election held');
     await expect(banner).toContainText('Westchester County Board of Elections');
     await expect(banner).not.toContainText(/\bpending\b|polls open|see who.s running/i);
-    await expect(banner).toHaveAttribute('data-hide-after', '2026-11-18');
+    await expect(banner).toHaveAttribute('data-hide-after', '2026-12-31');
 
-    await page.clock.setFixedTime(new Date('2026-11-18T20:00:00-05:00'));
+    await page.clock.setFixedTime(new Date('2026-12-31T20:00:00-05:00'));
     await page.reload();
     await expect(page.locator('#home-election')).toHaveCount(1);
 
-    await page.clock.setFixedTime(new Date('2026-11-19T09:00:00-05:00'));
+    await page.clock.setFixedTime(new Date('2027-01-01T09:00:00-05:00'));
     await page.reload();
     await expect(page.locator('#home-election')).toHaveCount(0);
     const issuesAfter = (await page.locator('#home-issues').boundingBox()).y;
@@ -296,11 +296,11 @@ test('home — post-election banner: date headline, where results come from, but
   // The date is the headline of the notice, not a phrase inside a sentence.
   await expect(banner.locator('h2.home-banner-date')).toHaveText('November 3, 2026');
   await expect(banner.locator('.home-banner-eyebrow')).toContainText('Election held');
-  // Where results come from, never "pending": that would go stale unnoticed.
+  // The official results and their source, never "pending".
   const text = banner.locator('.home-banner-text');
   await expect(text).toContainText('contested races · ');
-  await expect(text).toContainText('Unofficial results reported; Pelham Manor trustee race not final.');
-  await expect(text).toContainText('Certified results come from the Westchester County Board of Elections, not this site');
+  await expect(text).toContainText('Official results from the Westchester County Board of Elections, updated Nov 25, 2026.');
+  await expect(text).not.toContainText(/unofficial|not final|certified/i);
   await expect(text.locator('a[href="https://www.westchestercountyny.gov/boe"]')).toHaveCount(1);
   await expect(banner).not.toContainText(/\bpending\b|polls open|debates|days away/i);
   // No countdown once the election is over.
@@ -663,7 +663,9 @@ test('elections — post-election boxes: held, where results come from, register
 
   const main = page.locator('main');
   await expect(boxes.nth(0)).toContainText('was held on Tuesday, November 3');
-  await expect(boxes.nth(1)).toContainText('Unofficial results reported; Pelham Manor trustee race not final.');
+  await expect(boxes.nth(1).locator('.voter-info-value')).toHaveText('Official results');
+  await expect(boxes.nth(1)).toContainText('Official results from the Westchester County Board of Elections, updated Nov 25, 2026.');
+  await expect(boxes.nth(1)).not.toContainText(/unofficial|not final|certified/i);
   await expect(boxes.nth(1).locator('a[href="#results"]')).toHaveCount(1);
   await expect(boxes.nth(1).locator('a[href="/issues#november-2026-elections"]')).toHaveCount(1);
   await expect(boxes.nth(1).locator('a[href="https://www.westchestercountyny.gov/boe"]')).toHaveCount(1);
@@ -1692,20 +1694,20 @@ test('elections — the Manor and Town Supervisor debate summaries open from the
   }
 });
 
-test('elections — #results comes first: unofficial heading, plain tables by votes, attributed lines, links', async ({ page }) => {
+test('elections — #results comes first: official heading, plain tables by votes, one attribution, links', async ({ page }) => {
   await page.goto('/elections');
   const res = page.locator('section#results.results-section');
   await expect(res).toBeVisible();
-  await expect(res).toHaveAttribute('data-review-by', '2026-11-20');
-  await expect(res.locator('h3')).toHaveText('Election results (unofficial, not certified)');
-  await expect(res.locator('.results-intro')).toHaveText('Unofficial results as reported by the Pelham Examiner. Each race shows its source and the date of its latest report. Counting may not be complete. Not certified.');
-  // Each race carries its own as-of date: Village and Town Nov 5, Manor Nov 13.
-  // One attribution per race: the Board for Village and Town; for the Manor, "from the county", as the Examiner's table says.
-  const board = 'Unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner (Nov 5, 2026, updated throughout the day)';
-  await expect(res.locator('#results-village-of-pelham-trustees .results-asof')).toHaveText(board);
-  await expect(res.locator('#results-town-clerk .results-asof')).toHaveText(board);
-  await expect(res.locator('#results-pelham-manor-trustees .results-asof')).toHaveText('Unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner');
-  await expect(res.locator('#results-pelham-manor-trustees .results-asof')).not.toContainText('Board of Elections');
+  // No review date: these are the Board of Elections' official results.
+  expect(await res.getAttribute('data-review-by')).toBeNull();
+  await expect(res.locator('h3')).toHaveText('Election results (official)');
+  await expect(res.locator('.results-intro')).toHaveText('Official results from the Westchester County Board of Elections, updated Nov 25, 2026. Each candidate’s total combines their ballot lines.');
+  // One attribution, the same for every race.
+  const source = 'Westchester County Board of Elections, official results, updated Nov 25, 2026';
+  for (const race of ['town-supervisor', 'town-clerk', 'village-of-pelham-trustees', 'pelham-manor-trustees']) {
+    await expect(res.locator(`#results-${race} .results-asof`)).toHaveText(source);
+  }
+  await expect(res).not.toContainText(/unofficial|not final|certified|65 votes|recount/i);
   // Above the debates and the races.
   const y = async (sel) => (await page.locator(sel).first().boundingBox()).y;
   expect(await y('#results')).toBeLessThan(await y('#debates'));
@@ -1716,29 +1718,25 @@ test('elections — #results comes first: unofficial heading, plain tables by vo
   ]);
   const rows = (race) => res.locator(`#results-${race} tbody tr`);
   await expect(rows('village-of-pelham-trustees')).toHaveText([
-    'Kristen Burke1,765', 'Krystal Howell1,718', 'Russell Solomon1,677', 'Paul Anzilotti850', 'Arthur Long822', 'Everitt Speros813',
+    'Kristen Burke1,815', 'Krystal Howell1,767', 'Russell Solomon1,726', 'Paul Anzilotti877', 'Arthur Long844', 'Everitt Speros836',
   ]);
-  await expect(rows('pelham-manor-trustees')).toHaveText(['Ryan Kurtz1,488', 'Chris Dlutowski1,476', 'Breda Bennett1,411', 'Joe Liberatore1,342']);
-  await expect(rows('town-supervisor')).toHaveText(['Theresa Mohan3,549', 'Scott Wolfgang1,406']);
-  await expect(rows('town-clerk')).toHaveText(['Eileen Miller3,436', 'Maureen Borsella1,526']);
+  await expect(rows('pelham-manor-trustees')).toHaveText(['Ryan Kurtz1,498', 'Chris Dlutowski1,489', 'Breda Bennett1,430', 'Joe Liberatore1,359']);
+  await expect(rows('town-supervisor')).toHaveText(['Theresa Mohan3,662', 'Scott Wolfgang1,493']);
+  await expect(rows('town-clerk')).toHaveText(['Eileen Miller3,542', 'Maureen Borsella1,618']);
   // Plain: no bold, marks, icons or party labels on any candidate.
   await expect(res.locator('table strong, table b, table img, table svg')).toHaveCount(0);
-  // No marks or party labels on any candidate (the tables themselves; the
-  // notes are checked separately below).
   expect((await res.locator('table').allInnerTexts()).join(' ')).not.toMatch(/✓|✔|Democrat|Republican|Neighborhood|Party/);
   const weights = await res.locator('tbody th').evaluateAll((els) => els.map((e) => getComputedStyle(e).fontWeight));
   expect(new Set(weights)).toEqual(new Set(['400']));
-  // Attributed lines.
-  await expect(res.locator('#results-pelham-manor-trustees .results-outcome')).toHaveText('The Pelham Examiner reported on November 13 that, although the final tally is not yet in and the results are not yet official, it appears that Kurtz and Dlutowski have won the two seats. Not certified.');
-  await expect(res.locator('#results-pelham-manor-trustees .results-update')).toHaveText('Updated November 13: the Examiner reported that, with all of the election day votes counted and most of the absentee ballots accounted for, Bennett trails Dlutowski by 65 votes, and that the Westchester County Board of Elections would hold a recount if the final tally shows her within 20 votes.');
-  await expect(res.locator('#results-pelham-manor-trustees')).not.toContainText(/defeated|certain of victory|extremely unlikely|more than 150|Democrat|Republican/);
+  // No outcome line in the site's own voice; the one attributed note stays.
+  await expect(res.locator('.results-outcome, .results-update')).toHaveCount(0);
+  await expect(res).not.toContainText(/\b(won|winner|defeated|elected)\b/i);
   await expect(res.locator('#results-village-of-pelham-trustees .results-note')).toContainText('Burke’s election will create a vacancy on the Town Council');
-  await expect(res.locator('#results-pelham-manor-trustees .results-note')).toHaveText('The Pelham Examiner reported that it is unlikely there are 65 uncounted ballots remaining, and that if there were, Bennett would have to win all of them to draw even.');
-  await expect(res.locator('.results-links a', { hasText: 'Pelham Examiner — Pelham Manor trustee race update, November 12, 2026 (updated November 13)' })).toHaveAttribute('href', /pelhamexaminer\.com\/85942\//);
-  await expect(res.locator('.results-links a[href*="/85777/"]')).toHaveCount(0);
-  // Links.
-  await expect(res.locator('.results-links a[href="https://www.westchestercountyny.gov/boe"]')).toHaveCount(1);
-  await expect(res.locator('.results-links a', { hasText: 'Pelham Examiner — election results report, November 5, 2026' })).toHaveAttribute('href', /pelhamexaminer\.com\/85683\//);
+  await expect(res.locator('#results-pelham-manor-trustees .results-note')).toHaveCount(0);
+  // Links: the Board of Elections only; no Examiner results report.
+  await expect(res.locator('.results-links a')).toHaveCount(1);
+  await expect(res.locator('.results-links a[href="https://www.westchestercountyny.gov/boe"]')).toHaveText('Westchester County Board of Elections');
+  await expect(res.locator('.results-links a[href*="pelhamexaminer.com"]')).toHaveCount(0);
 });
 
 test('elections — #results tables stack in one column on a phone', async ({ page }) => {
@@ -1753,17 +1751,18 @@ test('elections — #results tables stack in one column on a phone', async ({ pa
 test('home banner and Get Involved — the results line links to /elections#results', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-06T10:00:00'));
   await page.goto('/');
-  await expect(page.locator('#home-election .home-banner-text a[href="/elections#results"]')).toHaveText('Unofficial results reported');
+  await expect(page.locator('#home-election .home-banner-text a[href="/elections#results"]')).toHaveText('Official results');
   await page.goto('/get-involved');
-  await expect(page.locator('.vote-fact-note a[href="/elections#results"]')).toHaveText('Unofficial results reported');
+  await expect(page.locator('.vote-fact-note a[href="/elections#results"]')).toHaveText('Official results');
+  await expect(page.locator('.vote-fact-note').filter({ hasText: 'Official results' })).toContainText('from the Westchester County Board of Elections, updated Nov 25, 2026.');
 });
 
 test('issues — the elections card leads with the results, then Election Day, then the earlier items', async ({ page }) => {
   await page.goto('/issues');
   const text = await page.locator('#november-2026-elections p').first().innerText();
   const at = (s) => text.indexOf(s);
-  expect(at('Results reported by the Pelham Examiner')).toBe(0);
-  expect(at('Results reported by the Pelham Examiner')).toBeLessThan(at('Election Day ballot-scanning failure'));
+  expect(at('Official results — Westchester County Board of Elections, official results, updated Nov 25, 2026:')).toBe(0);
+  expect(at('Official results')).toBeLessThan(at('Election Day ballot-scanning failure'));
   expect(at('Election Day ballot-scanning failure')).toBeLessThan(at('Election night'));
   expect(at('Election night')).toBeLessThan(at('Three contested races'));
   expect(at('Three contested races')).toBeLessThan(at('An earlier voter-roll challenge'));
@@ -1775,6 +1774,6 @@ test('get involved and elections — no unconfirmed Board of Elections phone; po
   await page.goto('/get-involved');
   await expect(page.locator('main')).not.toContainText('995-5700');
   await page.goto('/elections');
-  await expect(page.locator('#elections .section-intro')).toContainText("The Village of Pelham race was the first contested Village trustee election since 2019, and all six candidates published platforms. Here's who ran and what they said during the campaign. Unofficial results are above; profiles and debate summaries are kept below as a record.");
+  await expect(page.locator('#elections .section-intro')).toContainText("The Village of Pelham race was the first contested Village trustee election since 2019, and all six candidates published platforms. Here's who ran and what they said during the campaign. Official results are above; profiles and debate summaries are kept below as a record.");
   await expect(page.locator('#elections .section-intro')).not.toContainText("Here's who's running");
 });

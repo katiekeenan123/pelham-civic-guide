@@ -117,15 +117,15 @@ exports.handler = async (event) => {
   // Retrieval-time gate: only vetted sources reach the model.
   const blocked = [];
   const manorResults = isManorResultsQuestion(question);
+  const resultsQuestion = isResultsQuestion(question);
   const articles = retrieved.filter((a) => {
     if (a && isAllowedSource(a.url)) return true;
     blocked.push({ url: a && a.url, stage: 'retrieval' });
     return false;
   })
-    // Their Pelham Manor reports were superseded (85683 on November 8, 85777
-    // on November 13); a Manor answer cites the card, the results section
-    // and 85942 instead.
-    .filter((a) => !(manorResults && SUPERSEDED_FOR_MANOR.includes(examinerArticleKey(a.url))));
+    // Their totals are superseded by the official results; a results answer
+    // cites the card and the results section instead.
+    .filter((a) => !(resultsQuestion && SUPERSEDED_FOR_RESULTS.includes(examinerArticleKey(a.url))));
 
   try {
     const upstream = await fetch(ANTHROPIC_URL, {
@@ -408,7 +408,7 @@ const SITE_ANCHORS = {
   "issues#con-edison-rate-hike": "Con Edison Rate Case — Settlement Cuts the Increase",
   "issues#fini-park-fireworks": "Feeney Park — Nightly Illegal Fireworks",
   "issues#amtrak-forest-road": "Amtrak Forest Road Corridor Project — Pelham Manor",
-  "elections#results": "Election results (unofficial, not certified)",
+  "elections#results": "Election results (official, Westchester County Board of Elections)",
   "meetings#pelham-board-nov10-2026": "Meeting summary — Village of Pelham · Board of Trustees · November 10, 2026",
   "meetings#pelham-board-oct27-2026": "Meeting summary — Village of Pelham · Board of Trustees · October 27, 2026",
   "meetings#pelham-board-oct2026": "Meeting summary — Village of Pelham · Board of Trustees · October 13, 2026",
@@ -820,23 +820,30 @@ function examinerArticleKey(url) {
  * moves. Any other stored title naming a party, or using a loaded word, gets
  * a neutral generic label with the publication date.
  */
+// The results snapshot and attribution, generated from the same fact and
+// results block the card and the prompt read, so they cannot drift apart.
+/* BUILD:results-snapshot */
+const RESULTS_SNAPSHOT = "Nov 25, 2026";
+const RESULTS_ATTRIBUTION = "Westchester County Board of Elections, official results, updated Nov 25, 2026";
+/* /BUILD:results-snapshot */
+// The Examiner's election-week reports carried early totals, since replaced
+// by the Board of Elections' official results.
+const RESULTS_SUPERSEDED = `superseded by the Westchester County Board of Elections' official results, updated ${RESULTS_SNAPSHOT}`;
 const SOURCE_LABEL_OVERRIDES = {
-  'examiner:85683': 'Pelham Examiner — election results report, November 5, 2026',
+  'examiner:85683': `Pelham Examiner — election results report, November 5, 2026 (${RESULTS_SUPERSEDED})`,
   'examiner:85639': 'Pelham Examiner report, November 4, 2026',
-  'examiner:85777': 'Pelham Examiner report, November 8, 2026',
-  'examiner:85942': 'Pelham Examiner — Pelham Manor trustee race update, November 12, 2026 (updated November 13)',
+  'examiner:85777': `Pelham Examiner report, November 8, 2026 (${RESULTS_SUPERSEDED})`,
+  'examiner:85942': `Pelham Examiner — Pelham Manor trustee race report, November 12, 2026, updated November 13 (${RESULTS_SUPERSEDED})`,
 };
 // The stored summary is written by the pipeline from the article's own
 // framing, and is rewritten when the Examiner edits the story. An override
-// here replaces it, whatever the pipeline stores.
+// here replaces it, whatever the pipeline stores. The three results reports
+// carried early totals, a pending count, party labels and "certain of
+// victory"; their summaries now carry none of that.
 const SUMMARY_OVERRIDES = {
-  'examiner:85683': 'Examiner report of unofficial results in the Village of Pelham, Pelham Manor and Town of Pelham races, as posted by the County Board of Elections; not yet certified. Its Pelham Manor portion was superseded by the Examiner\'s November 8 report that the Manor race is not over.',
-  // The pipeline's stored summary of 85777 carried a recount threshold, a
-  // "contesting" characterization and party labels.
-  'examiner:85777': 'Examiner report that the Pelham Manor trustee race is not over, with unofficial totals as of November 8, 2026; not yet certified. Superseded by the Examiner\'s November 13 update.',
-  // 85942's headline and stored summary carry party labels and "certain of
-  // victory"; the card's attributed wording is used instead.
-  'examiner:85942': 'Examiner update on the Pelham Manor trustee race, with unofficial county results as of noon on November 13, 2026: the final tally is not yet in and results are not yet official, but it appears that Kurtz and Dlutowski have won the two seats; not yet certified.',
+  'examiner:85683': `Examiner report of early results in the Village of Pelham, Pelham Manor and Town of Pelham races. Its totals are ${RESULTS_SUPERSEDED}.`,
+  'examiner:85777': `Examiner report on the Pelham Manor trustee race, November 8, 2026. Its totals are ${RESULTS_SUPERSEDED}.`,
+  'examiner:85942': `Examiner report on the Pelham Manor trustee race, November 12, 2026, updated November 13. Its totals are ${RESULTS_SUPERSEDED}.`,
 };
 const LOADED_TITLE = /\b(democrat\w*|republican\w*|gop|neighborhood party|working families|conservative party|manor together|blue wave|red wave|sweep\w*|debacle)\b/i;
 
@@ -905,56 +912,41 @@ const CONTESTED_REMINDER = [
 // reason: with the rule only in the system prompt, answers tied the totals to
 // the Election Day ballot problem and volunteered the Examiner's remark about
 // the voter-registration investigation.
-/* BUILD:results-snapshot */
-const RESULTS_SNAPSHOT = "Nov 5, 2026, updated throughout the day, per the Pelham Examiner";
-const VILLAGE_TOWN_ATTRIBUTION = "unofficial results from the Westchester County Board of Elections, as reported by the Pelham Examiner (Nov 5, 2026, updated throughout the day)";
-const MANOR_ATTRIBUTION = "unofficial results from the county as of noon on November 13, 2026, as reported by the Pelham Examiner";
-/* /BUILD:results-snapshot */
 const RESULTS_REMINDER = [
   'This question is about the November 3 election results. Give only the',
-  'unofficial totals on the elections issue card, each attributed with its',
-  `own phrase, word for word: Village of Pelham and Town: "${VILLAGE_TOWN_ATTRIBUTION}";`,
-  `Pelham Manor: "${MANOR_ATTRIBUTION}". In every answer say`,
-  'the results are unofficial, not yet certified, and that counting may not',
-  'be complete, and point to westchestercountyny.gov/boe. Point to the full',
-  'results tables on this site: pelhamengagementproject.org/elections#results',
-  '(cite elections#results). Village of Pelham and Town outcomes only',
-  'attributed, in this form: "The Pelham Examiner reported that [candidates]',
-  'defeated [candidates], based on unofficial Board of Elections results".',
-  'PELHAM MANOR: the final tally is not yet in. Say only that the Pelham',
-  'Examiner reported on November 13 that, although the final tally is not yet',
-  'in and the results are not yet official, it appears that Kurtz and',
-  'Dlutowski have won the two seats, with the November 13 totals. Only if',
-  'asked how close it is or about remaining ballots, add, attributed to the',
-  'Examiner, that Bennett trails Dlutowski by 65 votes and that it is unlikely',
-  'there are 65 uncounted ballots remaining; if there were, Bennett would have',
-  'to win all of them to draw even. Never compute any other margin or what',
-  'anyone would need, and never speculate about remaining ballots.',
-  'Never say "won", "lost", "defeated", "conceded" or "elected" in your own',
-  'voice, never call a result final or official, and never use party framing,',
-  '"sweep" or "blue wave". If a resident tells you a result that is not on',
-  'the card, do not repeat it as fact. In this answer, do not mention the',
-  'Election Day ballot problem, orange bags, delays, or the voter-registration',
-  'investigation, unless the resident asks about them.',
+  'official totals on the elections issue card, attributed in these words:',
+  `"${RESULTS_ATTRIBUTION}". State the totals and the order of the`,
+  'candidates as facts, highest first, with the number of seats in the race,',
+  'and point to the full results tables on this site:',
+  'pelhamengagementproject.org/elections#results (cite elections#results).',
+  'Never say "won", "win", "winner", "lost", "defeated", "beat", "conceded"',
+  'or "elected" in your own voice, and never compute margins. Call them the',
+  "Board of Elections' official results and add no other status word. Never",
+  "give the Examiner's earlier totals or cite an Examiner report for a total.",
+  'Never use party labels or party framing, "sweep" or "blue wave". If a',
+  'resident tells you a result that is not on the card, do not repeat it as',
+  'fact. In this answer, do not mention the Election Day ballot problem,',
+  'orange bags, delays, or the voter-registration investigation, unless the',
+  'resident asks about them.',
 ].join('\n');
 
-// A recount question gets one line, not the results: the Examiner's
-// reported recount threshold for Pelham Manor, and where to check.
+// A recount question: no claim either way about a recount, just the
+// official totals and where to check.
 const RECOUNT_REMINDER = [
-  'This question is about a recount. Answer in one line and nothing else, in',
-  'these words: "The Pelham Examiner reported that the Westchester County',
-  'Board of Elections would hold a recount if the final tally shows Bennett',
-  'within 20 votes of Dlutowski; the results are not yet official. Check',
-  'westchestercountyny.gov/boe." Do not list any totals or other races.',
+  'This question is about a recount. Do not say whether there was or will be',
+  'a recount. Give the official totals for the race asked about, attributed',
+  `in these words: "${RESULTS_ATTRIBUTION}", and point to`,
+  'westchestercountyny.gov/boe. Do not compute margins.',
 ].join('\n');
 
 function isRecountQuestion(question) {
   return /\bre-?counts?\b/i.test(typeof question === 'string' ? question : '');
 }
 
-// Articles whose Pelham Manor report is superseded: not given to, or cited
-// in, an answer about the Manor race.
-const SUPERSEDED_FOR_MANOR = ['examiner:85683', 'examiner:85777'];
+// The Examiner's election-week results reports: their totals are
+// superseded by the official results, so they are not given to, or cited
+// in, an answer about the results.
+const SUPERSEDED_FOR_RESULTS = ['examiner:85683', 'examiner:85777', 'examiner:85942'];
 const MANOR_RESULTS_TERMS = /\b(manor|kurtz|dlutowski|bennett|breda|liberatore|re-?counts?|absentee|affidavit|ballots? (left|remaining|outstanding|uncounted)|left to count)\b/i;
 
 function isManorResultsQuestion(question) {

@@ -527,8 +527,8 @@ function buildPrompt(data, r) {
           const calendar = (cal && cal.url) || b.website;
           return `- ${b.board_name}: ${when}${where ? ` Location: ${where}.` : ''}${calendar ? ` Calendar: ${calendar}` : ''}`;
         }).join('\n'),
-    // The unofficial totals, from the same elections.json block as the
-    // Elections page #results section.
+    // The Board of Elections' official totals, from the same elections.json
+    // block as the Elections page #results section.
     'election-results': () => {
       const res = data.elections.results;
       if (!res) return '(No results block.)';
@@ -537,7 +537,7 @@ function buildPrompt(data, r) {
           .map((t) => `${resultsCandidateName(data, t.candidate_id)} ${t.votes.toLocaleString('en-US')}`).join('; ');
         const notes = race.notes.map((n) => ` ${plain(r(n, 'elections.json'))}`).join('');
         const attribution = plain(r(`{{results:${race.id}}}`, 'elections.json'));
-        return `- ${race.caption} — ${attribution}: ${totals}. ${plain(r(race.examiner_outcome, 'elections.json'))}${notes}`;
+        return `- ${race.caption} — ${attribution}: ${totals}.${notes}`;
       }).join('\n');
     },
     // Each body's website and the links Gov 101 shows for it (agendas,
@@ -927,10 +927,11 @@ function generateDebates(data, r) {
   return out.join('\n');
 }
 
-// The unofficial results section (#results), from the one results block in
-// elections.json. Plain tables: no bold, colour, icon or mark on any
-// candidate, no party labels, ordered by total votes. Each race gets a
-// caption, the Examiner's attributed outcome and any attributed notes.
+// The results section (#results): the Board of Elections' official results,
+// from the one results block in elections.json. Plain tables: no bold,
+// colour, icon or mark on any candidate, no party labels, ordered by total
+// votes. Each race gets a caption, its attribution and any attributed notes;
+// no outcome line, so the page never declares a winner in its own voice.
 function resultsCandidateName(data, id) {
   const c = data.elections.candidates.find((x) => x.id === id);
   if (!c) fail('elections.json', `results: unknown candidate_id ${id}`);
@@ -942,9 +943,9 @@ function generateElectionResults(data, r) {
   if (!res) return '';
   const at = 'elections.json';
   const out = [];
-  out.push(`    <section class="results-section" id="results" aria-labelledby="results-heading" data-review-by="${esc(res.review_by)}">`);
-  out.push('      <h3 class="results-heading" id="results-heading">Election results (unofficial, not certified)</h3>');
-  out.push('      <p class="results-intro">Unofficial results as reported by the Pelham Examiner. Each race shows its source and the date of its latest report. Counting may not be complete. Not certified.</p>');
+  out.push('    <section class="results-section" id="results" aria-labelledby="results-heading">');
+  out.push('      <h3 class="results-heading" id="results-heading">Election results (official)</h3>');
+  out.push(`      <p class="results-intro">Official results from the Westchester County Board of Elections, updated ${r('{{fact:election-results-snapshot-2026.short}}', at)}. Each candidate&rsquo;s total combines their ballot lines.</p>`);
   out.push('      <div class="results-grid">');
   for (const race of res.races) {
     const sorted = race.totals.slice().sort((a, b) => b.votes - a.votes);
@@ -960,13 +961,15 @@ function generateElectionResults(data, r) {
     out.push('            </tbody>');
     out.push('          </table>');
     if (race.update_note) out.push(`          <p class="results-update">${r(race.update_note, at)}</p>`);
-    out.push(`          <p class="results-outcome">${r(race.examiner_outcome, at)}</p>`);
     for (const n of race.notes) out.push(`          <p class="results-note">${r(n, at)}</p>`);
     out.push('        </div>');
   }
   out.push('      </div>');
   const raceSources = res.races.filter((x) => x.source).map((x) => ` · <a href="${esc(x.source.url)}" target="_blank">${esc(x.source.label)}</a>`).join('');
-  out.push(`      <p class="results-links"><a href="${esc(res.official_count.url)}" target="_blank">${esc(res.official_count.label)}</a> · <a href="${esc(res.source.url)}" target="_blank">${esc(res.source.label)}</a>${raceSources}</p>`);
+  // The source link is left out when it is the official count's own page.
+  const mainSource = res.source.url === res.official_count.url ? ''
+    : ` · <a href="${esc(res.source.url)}" target="_blank">${esc(res.source.label)}</a>`;
+  out.push(`      <p class="results-links"><a href="${esc(res.official_count.url)}" target="_blank">${esc(res.official_count.label)}</a>${mainSource}${raceSources}</p>`);
   out.push('    </section>');
   return out.join(NL);
 }
@@ -1651,8 +1654,8 @@ function generateInvolvedVote(data, r) {
     '      <div class="vote-facts">',
     box('Last election', r('{{fact:election-date-2026}}', at),
       'Village of Pelham, Village of Pelham Manor and Town of Pelham races were all on this ballot.'),
-    box('Results', 'Unofficial results reported',
-      `<a href="/elections#results">Unofficial results reported</a>; Pelham Manor trustee race not final. Certified results come from the <a href="https://www.westchestercountyny.gov/boe" target="_blank">Westchester County Board of Elections</a>, not this site.`),
+    box('Results', 'Official results',
+      `<a href="/elections#results">Official results</a> from the <a href="https://www.westchestercountyny.gov/boe" target="_blank">Westchester County Board of Elections</a>, updated ${r('{{fact:election-results-snapshot-2026.short}}', at)}.`),
     box('Register', 'Any time',
       'Each election has its own deadline: <a href="https://www.elections.ny.gov" target="_blank">elections.ny.gov</a> or the <a href="https://www.westchestercountyny.gov/boe" target="_blank">Westchester County Board of Elections</a>.'),
     '      </div>',
@@ -1712,7 +1715,7 @@ function generateSiteSources(data) {
   }
   const anchors = {};
   for (const i of data.issues.issues) anchors[`issues#${i.id}`] = plain(i.title.replace(/\{\{[^}]+\}\}/g, '').trim());
-  if (data.elections.results) anchors['elections#results'] = 'Election results (unofficial, not certified)';
+  if (data.elections.results) anchors['elections#results'] = 'Election results (official, Westchester County Board of Elections)';
   for (const m of data.meetings.meetings.filter((x) => x.status === 'published')) {
     anchors[`meetings#${m.id}`] = `Meeting summary — ${m.title}`;
   }
@@ -1863,18 +1866,17 @@ function generateElectionsBanner(data, r) {
   const date = data.elections.election_date;
   const post = data.elections.results_banner;
   if (post) {
-    // After the election: that it was held, that unofficial results were
-    // reported (dated by the same snapshot fact as the card and the AI rule)
-    // and where certified results come from — never that they are pending,
-    // which would go stale unnoticed. It retires itself after its review
-    // date, like the pre-election banner.
+    // After the election: that it was held, and a link to the Board of
+    // Elections' official results, dated by the same snapshot fact as the
+    // card and the AI rule. It retires itself after its review date, like
+    // the pre-election banner.
     return [
       `<section class="home-banner" id="home-election" data-hide-after="${esc(post.review_by)}">`,
       '  <div class="content-wrap home-banner-inner">',
       '    <div class="home-banner-body">',
       '      <div class="home-banner-eyebrow">🗳 Election held</div>',
       `      <h2 class="home-banner-date">${r('{{fact:election-date-2026}}', 'elections.json')}</h2>`,
-      `      <p class="home-banner-text">${data.elections.races.length} contested races · ${data.elections.candidates.length} candidates · <a href="/elections#results" style="color: inherit; text-decoration: underline;">Unofficial results reported</a>; Pelham Manor trustee race not final. Certified results come from the <a href="https://www.westchestercountyny.gov/boe" target="_blank" style="color: inherit; text-decoration: underline;">Westchester County Board of Elections</a>, not this site.</p>`,
+      `      <p class="home-banner-text">${data.elections.races.length} contested races · ${data.elections.candidates.length} candidates · <a href="/elections#results" style="color: inherit; text-decoration: underline;">Official results</a> from the <a href="https://www.westchestercountyny.gov/boe" target="_blank" style="color: inherit; text-decoration: underline;">Westchester County Board of Elections</a>, updated ${r('{{fact:election-results-snapshot-2026.short}}', 'elections.json')}.</p>`,
       '    </div>',
       '    <a class="home-banner-cta" href="/elections">See the candidates →</a>',
       '  </div>',
@@ -2328,9 +2330,8 @@ function main() {
   // The results snapshot, from the same fact the card and the
   // prompt read, so the three cannot drift apart.
   fn = splice(fn, 'results-snapshot',
-    [`const RESULTS_SNAPSHOT = ${JSON.stringify(plain(r('{{fact:election-results-snapshot-2026}}', 'facts.json')))};`,
-      `const VILLAGE_TOWN_ATTRIBUTION = ${JSON.stringify(plain(r('{{results:village-of-pelham-trustees}}', 'elections.json')))};`,
-      `const MANOR_ATTRIBUTION = ${JSON.stringify(plain(r('{{results:pelham-manor-trustees}}', 'elections.json')))};`].join(NL), 'js');
+    [`const RESULTS_SNAPSHOT = ${JSON.stringify(plain(r('{{fact:election-results-snapshot-2026.short}}', 'facts.json')))};`,
+      `const RESULTS_ATTRIBUTION = ${JSON.stringify(plain(r('{{results:town-supervisor}}', 'elections.json')))};`].join(NL), 'js');
 
   if (errors.length) return report();
 
@@ -2377,10 +2378,7 @@ function main() {
   for (const g of villageGaps) console.log(`  ⚠ village gap       ${g}`);
   const res = data.elections && data.elections.results;
   if (res) {
-    const today = new Date().toISOString().slice(0, 10);
-    console.log(today >= res.review_by
-      ? `  ⚠ REVIEW DUE       election results (elections.json results.review_by ${res.review_by}): replace with certified results or extend the date`
-      : `  election results   unofficial; review by ${res.review_by}`);
+    console.log(`  election results   ${plain(r('{{results:town-supervisor}}', 'elections.json'))}`);
   }
   console.log(`  system prompt      ${promptText.length.toLocaleString()} chars → netlify/functions/system-prompt.js`);
   console.log(`  KNOWN_ISSUES       ${stats.ragKeys} canonical keys → netlify/functions/ask-pelham.js`);

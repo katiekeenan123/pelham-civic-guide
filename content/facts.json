@@ -693,44 +693,23 @@
     {
       "id": "election-results-snapshot-2026",
       "category": "election",
-      "fact": "When the unofficial November 2026 Village of Pelham and Town results were reported",
-      "value": "2026-11-05",
-      "display": "Nov 5, 2026, updated throughout the day, per the Pelham Examiner",
-      "qualifier": "unofficial and not certified by the Westchester County Board of Elections; counting may not be complete",
-      "confidence": "reported",
-      "as_of": "2026-11-05",
-      "last_updated": "2026-11-05",
+      "fact": "When the Westchester County Board of Elections' official November 2026 results (Village of Pelham, Village of Pelham Manor and Town of Pelham) were last updated",
+      "value": "2026-11-25",
+      "display": "Westchester County Board of Elections, official results, updated Nov 25, 2026",
+      "qualifier": "official results from the Westchester County Board of Elections; each candidate's total combines their ballot lines",
+      "confidence": "verified",
+      "as_of": "2026-11-25",
+      "last_updated": "2026-11-30",
       "supersedes": null,
       "caution": null,
       "in_prompt": false,
       "source": {
-        "name": "Pelham Examiner — Election results, November 5, 2026 (updated throughout the day)",
-        "url": "https://pelhamexaminer.com/85683/latest-news/mohan-and-miller-beat-wolfgang-borsella-democrats-hold-off-challengers-in-village-manor-trustee-race-too-close-to-call/",
-        "date": "2026-11-05"
+        "name": "Westchester County Board of Elections — official results, updated Nov 25, 2026",
+        "url": "https://www.westchestercountyny.gov/boe",
+        "date": "2026-11-25"
       },
       "used_in": [],
-      "display_short": "Nov 5, 2026, updated throughout the day"
-    },
-    {
-      "id": "election-results-manor-2026",
-      "category": "election",
-      "fact": "When the latest unofficial Pelham Manor trustee totals were reported",
-      "value": "2026-11-13",
-      "display": "November 13, 2026",
-      "qualifier": "unofficial and not certified; the Examiner reported the final tally is not yet in",
-      "confidence": "reported",
-      "as_of": "2026-11-13",
-      "last_updated": "2026-11-13",
-      "supersedes": null,
-      "caution": null,
-      "in_prompt": false,
-      "source": {
-        "name": "Pelham Examiner — Pelham Manor trustee race update, November 12, 2026 (updated November 13)",
-        "url": "https://pelhamexaminer.com/85942/latest-news/democrats-ryan-kurtz-and-chris-dlutowski-now-certain-of-victory-in-pelham-manor-trustee-race/",
-        "date": "2026-11-12"
-      },
-      "used_in": [],
-      "display_short": "Nov 13, 2026"
+      "display_short": "Nov 25, 2026"
     },
     {
       "id": "election-date-2026",
@@ -738,10 +717,10 @@
       "fact": "General election day, 2026",
       "value": "2026-11-03",
       "display": "November 3, 2026",
-      "qualifier": "held; unofficial results reported; Pelham Manor trustee race not final per the Examiner (Nov 13: final tally not yet in); not certified. Village of Pelham, Village of Pelham Manor and Town of Pelham races were all on this ballot. The unofficial totals are on the elections issue card",
+      "qualifier": "held. Village of Pelham, Village of Pelham Manor and Town of Pelham races were all on this ballot. The Westchester County Board of Elections' official results (updated Nov 25, 2026) are on the elections issue card",
       "confidence": "verified",
       "as_of": "2026",
-      "last_updated": "2026-11-13",
+      "last_updated": "2026-11-30",
       "supersedes": null,
       "caution": "NEVER say Pelham village elections are held in March — that has not been true since 2020. Village of Pelham, Village of Pelham Manor and Town of Pelham elections are all held in NOVEMBER. The Board of Education election is held in MAY. Pelham Manor moved from March to November after a 2024 voter referendum, first applying in 2025.",
       "in_prompt": true,
