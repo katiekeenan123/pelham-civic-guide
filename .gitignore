@@ -23,3 +23,8 @@ Thumbs.db
 
 # npm run blocked-log output (contains residents' questions)
 blocked-sources-log.csv
+
+# Large media and local ask-test scratch files
+*.mp4
+*.mp3
+ask-test-*.txt
