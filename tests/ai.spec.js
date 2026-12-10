@@ -79,13 +79,13 @@ test('officials — lists the Village of Pelham trustees', async ({ request }) =
 // here noticed. Note the negative is deliberately NOT `not.toContain('Erica
 // Winter')` — a correct answer names her as the person who stepped down. What
 // must never happen is her being offered as the sitting officeholder.
-test('receiver of taxes — reported vacant, with Paolericio acting', async ({ request }) => {
+test('receiver of taxes — reported vacant, with Paolercio acting', async ({ request }) => {
   const answer = await ask(request, 'who is the receiver of taxes in pelham?');
 
   expect(
     answer,
     'expected the acting receiver or an explicit vacancy, got: ' + answer.slice(0, 200),
-  ).toMatch(/Paolericio|vacan|transition/i);
+  ).toMatch(/Paolercio|Paolericio|vacan|transition/i);
 
   if (/Erica Winter/i.test(answer)) {
     expect(
