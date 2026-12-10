@@ -26,6 +26,7 @@ https://pelhamexaminer.com/85421/candidate-statements/the-neighborhood-party-alt
 https://pelhamny.portal.civicclerk.com/event/2524/media	issues.json fini-park-fireworks
 https://pelhamny.portal.civicclerk.com/event/2542/overview	issues.json rising-property-taxes-village-debt
 https://pelhamny.portal.civicclerk.com/event/2549/overview	issues.json picture-house
+https://pelhamny.portal.civicclerk.com/event/2552/overview	issues.json picture-house
 https://vimeo.com/1219072948	issues.json amtrak-forest-road
 https://vimeo.com/1239665290	issues.json november-2026-elections
 https://vimeo.com/1253444951	issues.json november-2026-elections
