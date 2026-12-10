@@ -1064,6 +1064,9 @@ const VILLAGE_SEP8 = 'pelham-board-sep2026';
 const TOWN_AUG = 'town-council-aug2026';
 
 test('meetings — four board tabs, each opening on its latest meeting with earlier ones as dates', async ({ page }) => {
+  // Opens every published meeting in turn, so its run time grows with each
+  // meeting added; the 30s default was reached at 26 summaries.
+  test.setTimeout(90_000);
   await page.goto('/meetings');
   await expect(page.locator('.mtg-body-tab')).toHaveCount(4);
   await expect(bodyTab(page, 'village-of-pelham')).toHaveAttribute('aria-selected', 'true');
@@ -1766,8 +1769,16 @@ test('issues — the elections card leads with the results, then Election Day, t
   expect(at('Election Day ballot-scanning failure')).toBeLessThan(at('Election night'));
   expect(at('Election night')).toBeLessThan(at('Three contested races'));
   expect(at('Three contested races')).toBeLessThan(at('An earlier voter-roll challenge'));
-  // First among the active issues on the page.
-  await expect(page.locator('.issue-card').first()).toHaveAttribute('id', 'november-2026-elections');
+  // Placed by the build's display order (active first, then most recently
+  // updated), not pinned: a card reviewed more recently may come ahead of it.
+  const { issues } = require('../content/issues.json');
+  const rank = { active: 0, watch: 1, resolved: 2 };
+  const expected = issues.slice()
+    .sort((a, b) => (rank[a.status] - rank[b.status]) || String(b.last_updated).localeCompare(String(a.last_updated)))
+    .map((i) => i.id);
+  const shown = await page.locator('.issue-card').evaluateAll((els) => els.map((e) => e.id));
+  expect(shown).toContain('november-2026-elections');
+  expect(shown).toEqual(expected.filter((id) => shown.includes(id)));
 });
 
 test('get involved and elections — no unconfirmed Board of Elections phone; post-election intro', async ({ page }) => {

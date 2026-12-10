@@ -426,7 +426,7 @@
       "status_label": "No vote taken · site still undecided as of October 5",
       "tag": "EMS / Emergency Services",
       "tag_style": "infrastructure",
-      "description": "Proposed EMS station near Post Office draws opposition over pedestrian safety and green space. Community Church of the Pelhams appeared for sale in April 2026 and was raised at a Town Council meeting. At the <strong>October 5 2026 Town Council meeting</strong>, residents near the post office spoke against the site next to it, citing stop signs, residential streets and an already hard-to-cross road. The board said no decision has been made: the options remain the current station, whose parking lot floods in rain, or the lot next to the post office if it can be acquired for $50,000 and is feasible to build on. The Master Facilities Plan&rsquo;s issues at the Daronco Town House come first; a grant for the station was not awarded but can be reapplied for; and neighbors will be consulted before any decision. The board also said it never approved a station budget: a May 2024 consultant estimate, first cited at the meeting as $3.6 million and corrected on the record to <strong>$2.6 million</strong>, was drafted from a previous board&rsquo;s information and approved by neither board. No vote taken and no alternative site has been confirmed.",
+      "description": "Proposed EMS station near Post Office draws opposition over pedestrian safety and green space. Community Church of the Pelhams appeared for sale in April 2026 and was raised at a Town Council meeting. At the <strong>October 5 2026 Town Council meeting</strong>, residents near the post office spoke against the site next to it, citing stop signs, residential streets and an already hard-to-cross road. The board said no decision has been made: the options remain the current station, whose parking lot floods in rain, or the lot next to the post office if it can be acquired for $50,000 and is feasible to build on. The Master Facilities Plan&rsquo;s issues at the Daronco Town House come first; a grant for the station was not awarded but can be reapplied for; and neighbors will be consulted before any decision. The board also said it never approved a station budget: a May 2024 consultant estimate, first cited at the meeting as $3.6 million and corrected on the record to <strong>$2.6 million</strong>, was drafted from a previous board&rsquo;s information and approved by neither board. No vote taken and no alternative site has been confirmed. At the <strong>December 7, 2026 Town Council meeting</strong>, a board member said the inter-municipal grant the Town applied for last year is open again, with applications due January 29, and that the Town plans to reapply to help fund a permanent EMS station; the member said the Town does not yet know where the station will go, but the funding can be used wherever it is built. The EMS Advisory Committee held its first meeting in November and plans to meet again in late January or early February, and the board appointed the EMS medical director to the committee.",
       "governing_body": [
         "town-of-pelham",
         "village-of-pelham"
@@ -451,12 +451,17 @@
           "url": "https://pelhamexaminer.com/85439/latest-news/theresa-mohan-and-scott-wolfgang-face-off-in-pelham-town-supervisor-debate-town-clerk-forum-features-miller-and-borsella/",
           "label": "Pelham Examiner — Town Supervisor debate recap, EVAC contract discussed, October 29, 2026",
           "date": "2026-10-29"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=5Y4-oNvP6fQ",
+          "label": "Town of Pelham Town Council — December 7, 2026 (recording)",
+          "date": "2026-12-07"
         }
       ],
-      "last_updated": "2026-10-29",
+      "last_updated": "2026-12-10",
       "last_meeting_update": {
-        "meeting_id": "town-council-oct2026",
-        "note": "Residents opposed the site next to the post office. The board said no decision has been made, promised to consult neighbors first, and corrected the station estimate on the record from $3.6 million to $2.6 million. No vote."
+        "meeting_id": "town-council-dec2026",
+        "note": "A board member said the Town plans to reapply, by January 29, for the inter-municipal grant to help fund a permanent EMS station, and that the station's location has not been decided."
       },
       "keywords": [
         "EMS station",
