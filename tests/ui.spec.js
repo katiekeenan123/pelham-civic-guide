@@ -1734,7 +1734,11 @@ test('elections — #results comes first: official heading, plain tables by vote
   // No outcome line in the site's own voice; the one attributed note stays.
   await expect(res.locator('.results-outcome, .results-update')).toHaveCount(0);
   await expect(res).not.toContainText(/\b(won|winner|defeated|elected)\b/i);
-  await expect(res.locator('#results-village-of-pelham-trustees .results-note')).toContainText('Burke’s election will create a vacancy on the Town Council');
+  await expect(res.locator('#results-village-of-pelham-trustees .results-note')).toHaveCount(2);
+  await expect(res.locator('#results-village-of-pelham-trustees .results-note').nth(0)).toContainText('Burke’s election will create a vacancy on the Town Council');
+  // Burke's own statement goes in the vacancy note, attributed to the recording, never in the totals.
+  await expect(res.locator('#results-village-of-pelham-trustees .results-note').nth(1)).toContainText('Trustee Burke said she had submitted her Town Council resignation letter that afternoon');
+  expect((await res.locator('table').allInnerTexts()).join(' ')).not.toContain('resignation');
   await expect(res.locator('#results-pelham-manor-trustees .results-note')).toHaveCount(0);
   // Links: the Board of Elections only; no Examiner results report.
   await expect(res.locator('.results-links a')).toHaveCount(1);
@@ -1787,4 +1791,29 @@ test('get involved and elections — no unconfirmed Board of Elections phone; po
   await page.goto('/elections');
   await expect(page.locator('#elections .section-intro')).toContainText("The Village of Pelham race was the first contested Village trustee election since 2019, and all six candidates published platforms. Here's who ran and what they said during the campaign. Official results are above; profiles and debate summaries are kept below as a record.");
   await expect(page.locator('#elections .section-intro')).not.toContainText("Here's who's running");
+});
+
+test('picture house card — neutral title and status after the December 8 presentation', async ({ page }) => {
+  await page.goto('/issues');
+  const card = page.locator('.issue-card#picture-house');
+  await expect(card.locator('h3')).toHaveText('Picture House: Application Presented');
+  await expect(card.locator('.issue-status')).toHaveText('Application presented to the Village Board December 8; no action taken');
+  await expect(card.locator('.status-dot')).toHaveClass(/\bdot-watch\b/);
+  const text = await card.innerText();
+  expect(text).not.toMatch(/uncertain|approved|controversial/i);
+  expect(text).toContain('the figures below are theirs');
+  expect(text).toContain('No action was taken.');
+});
+
+test('village december 8 summary — no resident names or addresses, no quotes from residents, no [VERIFY]', async ({ page }) => {
+  await page.goto('/meetings');
+  const text = await page.locator('article.mtg-set[data-meeting="pelham-board-dec8-2026"]').evaluate((el) => el.textContent);
+  expect(text).not.toMatch(/VERIFY/);
+  for (const s of ['Feldman', 'Lennon', 'Smizer', "O'Malley", '15 Brookside', '213 Carol', '11 Hillside', 'Manning Circle', 'Carol Avenue', 'RESIDENT:']) {
+    expect(text, s).not.toContain(s);
+  }
+  // Unconfirmed names give way to roles; the Examiner-confirmed one stays.
+  for (const s of ['David Cooper', 'Zarin', 'Provident', 'Mass Architecture', 'railroad bridge']) expect(text, s).not.toContain(s);
+  expect(text).toContain("the applicants' attorney");
+  expect(text).toContain('Picture House leader Joe Marty');
 });

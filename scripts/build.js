@@ -59,7 +59,7 @@ const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 // listed here until each page is cleaned; the build fails if a listed page no
 // longer has any, so remove its id when you clean it. Never add an id.
 const VERIFY_MARKER_EXCEPTIONS = [
-  'pelham-board-dec8-2026', 'pelham-board-nov24-2026', 'pelham-board-nov10-2026',
+  'pelham-board-nov24-2026', 'pelham-board-nov10-2026',
   'pelham-board-oct2026', 'pelham-board-sep22-2026', 'pelham-board-sep2026',
   'manor-board-nov23-2026', 'manor-board-nov9-2026', 'manor-board-oct26-2026',
   'manor-board-oct2026', 'manor-board-sep28-2026',

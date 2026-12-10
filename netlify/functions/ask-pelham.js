@@ -399,7 +399,7 @@ const SITE_PAGES = {
 const SITE_ANCHORS = {
   "issues#rising-property-taxes-village-debt": "Rising Property Taxes & Village Debt",
   "issues#november-2026-elections": "November 2026 — First Contested Village Race Since 2019",
-  "issues#picture-house": "Pelham Picture House — Future Still Uncertain",
+  "issues#picture-house": "Picture House: Application Presented",
   "issues#colonial-elementary-ac": "Colonial Elementary — AC Interim Fix in Place",
   "issues#public-library-transformation": "Pelham Public Library — Transformation Project",
   "issues#manor-tractor-trailer-ban": "Pelham Manor — Tractor-Trailer Ban on Boston Post Road",
