@@ -50,6 +50,59 @@ const DATA_FILES = [
 let errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
+// ── [VERIFY] markers never reach a public page ───────────────────────────
+// A [VERIFY] marker (bare, or a <span class="verify-flag">) is a note to the
+// editor that a name or figure is unconfirmed. Resolve it against a published
+// source, or reword so the page does not depend on it, before publishing.
+//
+// Meetings published before this check existed still show markers. They are
+// listed here until each page is cleaned; the build fails if a listed page no
+// longer has any, so remove its id when you clean it. Never add an id.
+const VERIFY_MARKER_EXCEPTIONS = [
+  'pelham-board-dec8-2026', 'pelham-board-nov24-2026', 'pelham-board-nov10-2026',
+  'pelham-board-oct2026', 'pelham-board-sep22-2026', 'pelham-board-sep2026',
+  'manor-board-nov23-2026', 'manor-board-nov9-2026', 'manor-board-oct26-2026',
+  'manor-board-oct2026', 'manor-board-sep28-2026',
+  'town-council-dec2026', 'town-council-nov2026', 'town-council-oct2026',
+  'board-of-ed-nov18-2026', 'board-of-ed-nov4-2026', 'board-of-ed-oct21-2026',
+  'board-of-ed-oct2026', 'board-of-ed-sep2026',
+];
+// Counts "[VERIFY]" / "[VERIFY: ...]" in any case; a verify-flag span with
+// no bracketed text still counts once, so an empty badge cannot slip through.
+const countVerifyMarkers = (text) => {
+  const s = String(text || '');
+  const brackets = (s.match(/\[\s*VERIFY\b/gi) || []).length;
+  return brackets || (s.match(/class="verify-flag"/g) || []).length;
+};
+
+// Returns error strings (empty when clean). `readFile` maps a content path to
+// its text, so tests can feed sample pages without touching disk.
+function verifyMarkerErrors(meetings, readFile, exceptions = VERIFY_MARKER_EXCEPTIONS) {
+  const out = [];
+  const known = new Set(exceptions);
+  for (const m of meetings) {
+    if (m.status !== 'published') continue;
+    let n = 0;
+    const where = [];
+    for (const k of ['exec_summary_file', 'detailed_summary_file', 'transcript_file']) {
+      if (!m[k]) continue;
+      const c = countVerifyMarkers(readFile(m[k]));
+      if (c) { n += c; where.push(`${m[k]} (${c})`); }
+    }
+    for (const [k, v] of Object.entries(m)) {
+      const c = typeof v === 'string' ? countVerifyMarkers(v) : 0;
+      if (c) { n += c; where.push(`meetings.json ${k} (${c})`); }
+    }
+    if (n && !known.has(m.id)) {
+      out.push(`${m.id} → ${n} [VERIFY] marker(s) would be published: ${where.join(', ')}. `
+        + 'Confirm each against a published source or reword without it.');
+    } else if (!n && known.has(m.id)) {
+      out.push(`${m.id} → has no [VERIFY] markers left; remove it from VERIFY_MARKER_EXCEPTIONS in scripts/build.js.`);
+    }
+  }
+  return out;
+}
+
 // Maintainer comments removed from partials on the way into index.html.
 const stripped = [];
 
@@ -215,6 +268,18 @@ function phase1() {
       if (!m[k]) fail('meetings.json', `${m.id}.${k} is null but status is "published"`);
       else if (!fs.existsSync(p(m[k]))) fail('meetings.json', `${m.id}.${k} → missing file ${m[k]}`);
     }
+  }
+
+  // ── no [VERIFY] markers on public pages ─────────────────────────────────
+  const readIfThere = (f) => (fs.existsSync(p(f)) ? read(p(f)) : '');
+  verifyMarkerErrors(data.meetings.meetings, readIfThere).forEach((e) => fail('meetings.json', e));
+  for (const f of DATA_FILES.filter((x) => x !== 'meetings')) {
+    const c = countVerifyMarkers(read(p('content', `${f}.json`)));
+    if (c) fail(`${f}.json`, `${c} [VERIFY] marker(s) would be published; confirm or reword.`);
+  }
+  for (const f of fs.readdirSync(p('content', 'pages')).filter((x) => x.endsWith('.html'))) {
+    const c = countVerifyMarkers(read(p('content', 'pages', f)));
+    if (c) fail(`pages/${f}`, `${c} [VERIFY] marker(s) would be published; confirm or reword.`);
   }
 
   return data;
@@ -2395,7 +2460,7 @@ function report() {
 
 // Exports must be assigned BEFORE main() runs: page-shell.js requires this
 // module from inside main(), and would otherwise see an empty exports object.
-module.exports = { generateNav, generateFooter, phase1, makeResolver, generateDebateSummary, DEBATE_SUMMARY_DISCLAIMER, DEBATE_SUMMARY_DISCLAIMER_NO_RECORDING, errors };
+module.exports = { generateNav, generateFooter, phase1, makeResolver, generateDebateSummary, DEBATE_SUMMARY_DISCLAIMER, DEBATE_SUMMARY_DISCLAIMER_NO_RECORDING, errors, verifyMarkerErrors, countVerifyMarkers, VERIFY_MARKER_EXCEPTIONS };
 
 if (require.main === module) {
   if (process.argv.includes('--verify-sources')) verifySources();

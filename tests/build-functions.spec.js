@@ -64,3 +64,61 @@ test('debate summary — with no recording yet, the disclaimer says so and links
   expect(html).not.toContain(build.DEBATE_SUMMARY_DISCLAIMER + ' <a');
   expect(html.match(/debate-summary-disclaimer">[^<]*<\/p>/)).not.toBeNull();
 });
+
+// ── [VERIFY] markers never reach a public page ──────────────────────────────
+
+const FLAG = '<span class="verify-flag" title="Name transcribed by AI; not yet verified against official records">[VERIFY]</span>';
+const meeting = (id, extra = {}) => ({
+  id, status: 'published',
+  exec_summary_file: `content/meetings/${id}.exec.html`,
+  detailed_summary_file: `content/meetings/${id}.detailed.html`,
+  transcript_file: `content/meetings/${id}.transcript.html`,
+  ...extra,
+});
+const pagesOf = (files) => (f) => files[f] || '';
+
+test('verify markers — counted as flag spans, bare speaker labels and "check minutes" notes, not UNABLE_TO_VERIFY', () => {
+  expect(build.countVerifyMarkers(`Dr. X ${FLAG} said`)).toBe(1);
+  expect(build.countVerifyMarkers('DR. COMERFORD [VERIFY]: New York State')).toBe(1);
+  expect(build.countVerifyMarkers('the remark <span class="verify-flag">[VERIFY: check minutes]</span>')).toBe(1);
+  expect(build.countVerifyMarkers('<span class="verify-flag" title="x"></span>')).toBe(1);
+  expect(build.countVerifyMarkers('certificate error UNABLE_TO_VERIFY_LEAF_SIGNATURE; verify the site')).toBe(0);
+});
+
+test('verify markers — a new meeting page with a marker fails the build, naming the page and file', () => {
+  const m = meeting('new-board-jan2027');
+  const errs = build.verifyMarkerErrors([m], pagesOf({ [m.detailed_summary_file]: `Chair Y ${FLAG} spoke.` }), []);
+  expect(errs).toHaveLength(1);
+  expect(errs[0]).toContain('new-board-jan2027 → 1 [VERIFY] marker(s) would be published');
+  expect(errs[0]).toContain(m.detailed_summary_file);
+});
+
+test('verify markers — a marker in a meetings.json field (e.g. the disclaimer) also fails', () => {
+  const m = meeting('new-board-jan2027', { disclaimer_extra: 'Names that could not be verified are marked [VERIFY].' });
+  const errs = build.verifyMarkerErrors([m], pagesOf({}), []);
+  expect(errs[0]).toContain('meetings.json disclaimer_extra (1)');
+});
+
+test('verify markers — clean new pages, unpublished drafts and listed exceptions pass', () => {
+  const clean = meeting('clean-jan2027');
+  const draft = meeting('draft-jan2027', { status: 'draft' });
+  const old = meeting('old-board-nov2026');
+  const files = { [draft.exec_summary_file]: FLAG, [old.exec_summary_file]: FLAG };
+  expect(build.verifyMarkerErrors([clean, draft, old], pagesOf(files), ['old-board-nov2026'])).toEqual([]);
+});
+
+test('verify markers — a listed exception with no markers left must be removed from the list', () => {
+  const errs = build.verifyMarkerErrors([meeting('old-board-nov2026')], pagesOf({}), ['old-board-nov2026']);
+  expect(errs).toEqual(['old-board-nov2026 → has no [VERIFY] markers left; remove it from VERIFY_MARKER_EXCEPTIONS in scripts/build.js.']);
+});
+
+test('verify markers — the real content passes, and every listed exception still has markers to clean', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const root = path.join(__dirname, '..');
+  const { meetings } = require('../content/meetings.json');
+  const read = (f) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : '');
+  expect(build.verifyMarkerErrors(meetings, read)).toEqual([]);
+  const ids = new Set(meetings.map((m) => m.id));
+  for (const id of build.VERIFY_MARKER_EXCEPTIONS) expect(ids.has(id), id).toBe(true);
+});
